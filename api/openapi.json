@@ -1,0 +1,7574 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "notenwart",
+    "description": "The sheet music library of an organisation: its people, works, instruments and ensembles.\n\nWho asks signs in at kernoid: with its session cookie – then every request that changes something carries the header `kernoid-csrf` – or with a token. An answer below 500 that is no success has a `code` to go by.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "0.2.1"
+  },
+  "paths": {
+    "/notenwart/api/v1/ensembles": {
+      "get": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "The ensembles by name: for the roles admin and library all of them, for everybody else their own.",
+        "operationId": "ensembles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnsembleView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Adds an ensemble, for the roles admin and library.",
+        "operationId": "add_ensemble",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEnsemble"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnsembleView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}": {
+      "get": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "An ensemble with its members and works, for those in it and the roles admin and library. Whoever does not look after\nit sees no member but themselves.",
+        "operationId": "ensemble",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnsembleDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Writes name and description anew, for the roles admin and library and whoever leads it.",
+        "operationId": "change_ensemble",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEnsemble"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnsembleView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Deletes an ensemble, for the roles admin and library. People and works stay in the library.",
+        "operationId": "remove_ensemble",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/candidates": {
+      "get": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "The people of the library who are not in the ensemble, by name, for the roles admin and library and whoever leads it.",
+        "operationId": "candidates",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CandidateView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/grants": {
+      "get": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "The single parts granted to members of an ensemble, for the roles admin and library and whoever leads it.",
+        "operationId": "grants",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GrantView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/grants/{account}/{part}": {
+      "put": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Grants one more part of a work the ensemble plays to a member, for as long as both stay in it. For the roles admin and\nlibrary and whoever leads it.",
+        "operationId": "grant",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "description": "their account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Takes a single part back.",
+        "operationId": "take_back",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "description": "their account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/guest-links": {
+      "get": {
+        "tags": [
+          "guests"
+        ],
+        "summary": "The links to parts of an ensemble for people without an account, for the roles admin and library and whoever leads it.",
+        "operationId": "guest_links",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GuestLinkView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "guests"
+        ],
+        "summary": "Makes a link to parts of works the ensemble plays. The answer has the link, which nobody can see again.",
+        "operationId": "add_guest_link",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewGuestLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewGuestLinkView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/logo": {
+      "get": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "An ensemble's logo, for the staff and whoever is in it.",
+        "operationId": "ensemble_logo",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "v",
+            "in": "query",
+            "description": "its version, so that a cache tells one from the next",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Sets an ensemble's logo, for the roles admin and library and whoever leads it: a PNG, JPEG or WebP of at most 1 MiB.",
+        "operationId": "set_ensemble_logo",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/*": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {},
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ensembles"
+        ],
+        "operationId": "remove_ensemble_logo",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/look": {
+      "put": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Gives an ensemble a symbol and a colour, for the roles admin and library and whoever leads it. A logo comes before\nboth.",
+        "operationId": "set_look",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnsembleView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/members/{account}": {
+      "put": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Puts someone of the library into an ensemble, or changes what they play there. For the roles admin and library and\nwhoever leads it; only the former say who leads.",
+        "operationId": "put_member",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "description": "their account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMember"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Takes someone out of an ensemble, for the roles admin and library and whoever leads it; a leader only for the former.",
+        "operationId": "remove_member",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "description": "their account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/programmes": {
+      "post": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Adds a concert to an ensemble, for the roles admin and library and whoever leads it.",
+        "operationId": "add_programme",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProgramme"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/works": {
+      "post": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Gives works to an ensemble, all or none, for the roles admin and library, and for whoever leads it works of the\nensembles they lead.",
+        "operationId": "give_works",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GivenWorks"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/ensembles/{ensemble}/works/{work}": {
+      "delete": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Takes a work from an ensemble; it stays in the library.",
+        "operationId": "take_work",
+        "parameters": [
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/guest": {
+      "get": {
+        "tags": [
+          "guests"
+        ],
+        "summary": "What a link shows, for whoever has it. One that ended or was stopped is as unknown as one that never was, and too many\nof those stop an address for a while.",
+        "operationId": "guest",
+        "parameters": [
+          {
+            "name": "notenwart-guest-link",
+            "in": "header",
+            "description": "what is behind the `#` of the link",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestView"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/guest-links/{link}": {
+      "delete": {
+        "tags": [
+          "guests"
+        ],
+        "summary": "Stops a link at once, for whoever may make one.",
+        "operationId": "revoke_guest_link",
+        "parameters": [
+          {
+            "name": "link",
+            "in": "path",
+            "description": "the link",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/guest/parts/{part}/file": {
+      "get": {
+        "tags": [
+          "guests"
+        ],
+        "summary": "The PDF of a part a link names.",
+        "operationId": "guest_file",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "notenwart-guest-link",
+            "in": "header",
+            "description": "what is behind the `#` of the link",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/instrument-families": {
+      "get": {
+        "tags": [
+          "instruments"
+        ],
+        "summary": "The families of the instruments, in the library's order.",
+        "operationId": "families",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FamilyView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "instruments"
+        ],
+        "summary": "Adds a family, for the roles admin and library.",
+        "operationId": "add_family",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFamily"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/instrument-families/{family}": {
+      "put": {
+        "tags": [
+          "instruments"
+        ],
+        "summary": "Writes a family anew, for the roles admin and library.",
+        "operationId": "change_family",
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "description": "the family",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFamily"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "instruments"
+        ],
+        "summary": "Deletes a family without instruments, for the roles admin and library.",
+        "operationId": "remove_family",
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "description": "the family",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/instruments": {
+      "get": {
+        "tags": [
+          "instruments"
+        ],
+        "summary": "The instruments of the library, in its order.",
+        "operationId": "instruments",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "instruments"
+        ],
+        "summary": "Adds an instrument, for the roles admin and library.",
+        "operationId": "add_instrument",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewInstrument"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/instruments/{instrument}": {
+      "put": {
+        "tags": [
+          "instruments"
+        ],
+        "summary": "Writes an instrument anew, for the roles admin and library.",
+        "operationId": "change_instrument",
+        "parameters": [
+          {
+            "name": "instrument",
+            "in": "path",
+            "description": "the instrument",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewInstrument"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "instruments"
+        ],
+        "summary": "Deletes an instrument that nothing uses, for the roles admin and library.",
+        "operationId": "remove_instrument",
+        "parameters": [
+          {
+            "name": "instrument",
+            "in": "path",
+            "description": "the instrument",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/instruments/{instrument}/merge": {
+      "post": {
+        "tags": [
+          "instruments"
+        ],
+        "summary": "Folds an instrument into another, for the roles admin and library: parts and members that had it have the other one,\nwhich is found by its names from then on. The one that stays.",
+        "operationId": "merge_instrument",
+        "parameters": [
+          {
+            "name": "instrument",
+            "in": "path",
+            "description": "the instrument that goes",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Merge"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/library": {
+      "post": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Sets up the library of the organisation, for an administrator of it, who becomes its first admin.",
+        "operationId": "set_up",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLibrary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Changes the library, for an admin.",
+        "operationId": "change_library",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangedLibrary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/library/logo": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "summary": "The library's logo, for everyone in it.",
+        "operationId": "library_logo",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "description": "its version, so that a cache tells one from the next",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Sets the library's logo, for an admin: a PNG, JPEG or WebP of at most 1 MiB.",
+        "operationId": "set_library_logo",
+        "requestBody": {
+          "content": {
+            "image/*": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {},
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "library"
+        ],
+        "operationId": "remove_library_logo",
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/loans": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "What is lent, the longest out first, for the roles admin and library.",
+        "operationId": "loans",
+        "parameters": [
+          {
+            "name": "returned",
+            "in": "query",
+            "description": "Those returned, too.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LoanView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/loans/{loan}": {
+      "put": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Writes a loan anew – returned, with the day –, for the roles admin and library.",
+        "operationId": "change_loan",
+        "parameters": [
+          {
+            "name": "loan",
+            "in": "path",
+            "description": "the loan",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLoan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Deletes a loan from the list, for the roles admin and library.",
+        "operationId": "remove_loan",
+        "parameters": [
+          {
+            "name": "loan",
+            "in": "path",
+            "description": "the loan",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/music": {
+      "get": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "The music of whoever asks: their ensembles by name, with the works and parts they see there.",
+        "operationId": "music",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyEnsemble"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/music/loans": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "What whoever asks has to bring back.",
+        "operationId": "borrowed",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LoanView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/parts/{part}": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "A part to play from, for whoever sees it.",
+        "operationId": "part",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayedPart"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Deletes a part, for the roles admin and library.",
+        "operationId": "remove_part",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Writes a part anew, for the roles admin and library; its PDF is made again if it has other pages.",
+        "operationId": "change_part",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/parts/{part}/file": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "The PDF of a part, for the roles admin and library.",
+        "operationId": "part_file",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "description": "To save it, not to show it.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/parts/{part}/marked": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "The PDF of a part with what is written on it, for printing.",
+        "operationId": "marked",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "own",
+            "in": "query",
+            "description": "One's own; they are if this is missing.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "shared",
+            "in": "query",
+            "description": "Those for the ensembles; they are if this is missing.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "description": "To save it, not to show it.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/parts/{part}/markings": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "What is written on a part, for whoever sees it: one's own first, then for each ensemble one sees it through.",
+        "operationId": "markings",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LayerView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Writes on a part for oneself. If it was changed since – on another device –, nothing is written: `changed`.",
+        "operationId": "write",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMarkings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayerView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/parts/{part}/markings/{ensemble}": {
+      "put": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Writes on a part for everyone who plays it in an ensemble, for the roles admin and library and whoever leads it. If it\nwas changed since, nothing is written: `changed`.",
+        "operationId": "write_shared",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "path",
+            "description": "the part",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ensemble",
+            "in": "path",
+            "description": "the ensemble",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMarkings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayerView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/people": {
+      "get": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Everyone in the library, for the roles admin and library.",
+        "operationId": "people",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Adds someone, for an admin. Without an account of this address in the organisation one is made; the answer then has the\nlink where they choose their password.",
+        "operationId": "add_person",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPerson"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedPerson"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/people/changes": {
+      "post": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Changes people of the library, all of them or none, for the roles admin and library; roles and who is in the library are\nan admin's.",
+        "operationId": "change_people",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangedPeople"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/people/import": {
+      "post": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Imports people with their ensembles and instruments from a table, for an admin. With a problem in any row nothing is\ndone; with `trial` nothing is done either way. What is there already stays as it is.",
+        "operationId": "import_people",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportedTable"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/people/{account}": {
+      "delete": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Takes someone out of the library and its ensembles, for an admin. Their account stays.",
+        "operationId": "remove_person",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "description": "their account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Gives someone another role, for an admin.",
+        "operationId": "change_person",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "description": "their account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewRole"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/people/{account}/link": {
+      "post": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Makes a link with which someone chooses their password, once; one made before does not work any more. For an admin;\nif they have signed in before, for one who may manage the organisation's accounts, and has every right they have.",
+        "operationId": "make_link",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "description": "their account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordLink"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/programmes/{programme}": {
+      "get": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "A concert, for the roles admin and library and whoever is in the ensemble.",
+        "operationId": "programme",
+        "parameters": [
+          {
+            "name": "programme",
+            "in": "path",
+            "description": "the programme",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Changes what is known about a concert; what is played stays.",
+        "operationId": "change_programme",
+        "parameters": [
+          {
+            "name": "programme",
+            "in": "path",
+            "description": "the programme",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProgramme"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Deletes a concert; its works stay with the ensemble.",
+        "operationId": "remove_programme",
+        "parameters": [
+          {
+            "name": "programme",
+            "in": "path",
+            "description": "the programme",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/programmes/{programme}/items": {
+      "put": {
+        "tags": [
+          "ensembles"
+        ],
+        "summary": "Sets everything that is played, in its order. Whoever leads the ensemble adds works of the ensembles they lead, the\nroles admin and library any.",
+        "operationId": "set_items",
+        "parameters": [
+          {
+            "name": "programme",
+            "in": "path",
+            "description": "the programme",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/recognition": {
+      "post": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Reads the first page of a PDF that is in no work yet, for the roles admin and library: the body is the file. What it\nsays is for a person to check; nothing is kept.",
+        "operationId": "recognise",
+        "requestBody": {
+          "description": "at most `largest_upload` of the status",
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecognitionView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/recordings/{recording}": {
+      "delete": {
+        "tags": [
+          "recordings"
+        ],
+        "summary": "Deletes a recording, for whoever may add one.",
+        "operationId": "remove_recording",
+        "parameters": [
+          {
+            "name": "recording",
+            "in": "path",
+            "description": "the recording",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "recordings"
+        ],
+        "summary": "Writes all that is known about a recording anew, for whoever may add one.",
+        "operationId": "change_recording",
+        "parameters": [
+          {
+            "name": "recording",
+            "in": "path",
+            "description": "the recording",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AboutRecording"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/recordings/{recording}/file": {
+      "get": {
+        "tags": [
+          "recordings"
+        ],
+        "summary": "The file of a recording, for whoever sees a part of its work; with `Range`, some of its bytes.",
+        "operationId": "recording_file",
+        "parameters": [
+          {
+            "name": "recording",
+            "in": "path",
+            "description": "the recording",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "description": "To save it, not to show it.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "audio/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "206": {
+            "content": {
+              "audio/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "416": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/sources/{source}": {
+      "delete": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Deletes a file with the parts cut from it, for the roles admin and library.",
+        "operationId": "remove_source",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "description": "the file",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/sources/{source}/file": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "A PDF as it was uploaded, for the roles admin and library.",
+        "operationId": "source_file",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "description": "the file",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "description": "To save it, not to show it.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/sources/{source}/pages/{page}": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "A picture of a page of an uploaded PDF, for the roles admin and library.",
+        "operationId": "source_page",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "description": "the file",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "description": "from 1",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "large",
+            "in": "query",
+            "description": "Large enough to read; otherwise small, to tell pages apart.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/sources/{source}/proposals": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "The parts in a file with several, by what is at the top of its pages, for the roles admin and library: to check and then\ncut. While the file is still being read – scans take seconds a page – the answer is 409 `not_read`.",
+        "operationId": "proposals",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "description": "the file",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProposalView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/sources/{source}/recognition": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Reads the first page of an uploaded file, for the roles admin and library.",
+        "operationId": "recognise_source",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "description": "the file",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecognitionView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/status": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Who asks, and whether the organisation has a library they are in.",
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusView"
+                }
+              }
+            }
+          },
+          "401": {}
+        }
+      }
+    },
+    "/notenwart/api/v1/system": {
+      "get": {
+        "tags": [
+          "library"
+        ],
+        "summary": "The server's version and abilities, how much the library holds, and the steps of setting it up. For an admin.",
+        "operationId": "system",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/system/notice": {
+      "post": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Sends whoever asks, an admin, a notice on every way they chose for their account.",
+        "operationId": "try_notice",
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/system/steps/{step}": {
+      "put": {
+        "tags": [
+          "library"
+        ],
+        "summary": "Ticks a step that cannot be seen from the data, or takes the tick away. For an admin.",
+        "operationId": "tick",
+        "parameters": [
+          {
+            "name": "step",
+            "in": "path",
+            "description": "the step",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/StepName"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepDone"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/works": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "The works by title: for the roles admin and library all of them, for a leader those of the ensembles they lead.",
+        "operationId": "works",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Works with this in the title, a name, the instrumentation, a tag or the society's number, whatever its case.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "description": "Works with exactly this tag.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many at most; all of them if it is missing.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkEntry"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Adds a work, for the roles admin and library.",
+        "operationId": "add_work",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewWork"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/works/suggestions": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "What was written about works before, the most used first: to suggest, and the tags to choose from.",
+        "operationId": "suggestions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionsView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/works/{work}": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "A work with its files and parts, for the roles admin and library and whoever leads an ensemble that plays it.",
+        "operationId": "work",
+        "parameters": [
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Writes all that is known about a work anew: what is missing is cleared. For the roles admin and library.",
+        "operationId": "change_work",
+        "parameters": [
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewWork"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Deletes a work with its files and parts, for the roles admin and library.",
+        "operationId": "remove_work",
+        "parameters": [
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/works/{work}/loans": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Every loan of a work, returned ones last, for the roles admin and library.",
+        "operationId": "work_loans",
+        "parameters": [
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LoanView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Lends something of a work, for the roles admin and library. Someone with an account is reminded the day before it is\ndue, and once more when that day has passed.",
+        "operationId": "lend",
+        "parameters": [
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLoan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/works/{work}/parts": {
+      "post": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Cuts a part from a file of the work, for the roles admin and library.",
+        "operationId": "add_part",
+        "parameters": [
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/works/{work}/recordings": {
+      "get": {
+        "tags": [
+          "recordings"
+        ],
+        "summary": "The recordings of a work, for whoever sees a part of it.",
+        "operationId": "recordings",
+        "parameters": [
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecordingView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "recordings"
+        ],
+        "summary": "Adds a recording, for the roles admin and library and whoever leads an ensemble that plays the work: the body is the\nfile. The same file a second time is refused.",
+        "operationId": "add_recording",
+        "parameters": [
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "The name of the file.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "description": "1 to 120 characters.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The whole work, or something to practise with.",
+              "enum": [
+                "full",
+                "practice"
+              ]
+            }
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Whether people played it, or a machine.",
+              "enum": [
+                "recorded",
+                "generated"
+              ]
+            }
+          },
+          {
+            "name": "part",
+            "in": "query",
+            "description": "The part it is to practise.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "instrument",
+            "in": "query",
+            "description": "Without a part, the instrument or voice it is to practise.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "number",
+            "in": "query",
+            "description": "Which one of them.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "duration_seconds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "float"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "at most `largest_upload` of the status",
+          "content": {
+            "audio/*": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notenwart/api/v1/works/{work}/sources": {
+      "post": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Adds a PDF to a work, for the roles admin and library: the body is the file. The same file a second time is refused.",
+        "operationId": "upload",
+        "parameters": [
+          {
+            "name": "work",
+            "in": "path",
+            "description": "the work",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "The name of the file.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "at most `largest_upload` of the status",
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceView"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AboutRecording": {
+        "type": "object",
+        "description": "What is known about a recording.",
+        "required": [
+          "title",
+          "kind",
+          "origin"
+        ],
+        "properties": {
+          "duration_seconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float"
+          },
+          "instrument": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Without a part, the instrument or voice it is to practise."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RecordingKind"
+          },
+          "number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Which one of them."
+          },
+          "origin": {
+            "$ref": "#/components/schemas/RecordingOrigin"
+          },
+          "part": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The part it is to practise."
+          },
+          "title": {
+            "type": "string",
+            "description": "1 to 120 characters."
+          }
+        }
+      },
+      "AccountView": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "What they sign in with."
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "AddedPerson": {
+        "type": "object",
+        "required": [
+          "account"
+        ],
+        "properties": {
+          "account": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "link": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PasswordLink",
+                "description": "Null if they have an account already."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CandidateView": {
+        "type": "object",
+        "description": "Someone who can be put into an ensemble.",
+        "required": [
+          "account",
+          "name"
+        ],
+        "properties": {
+          "account": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ChangedLibrary": {
+        "type": "object",
+        "description": "What of the library changes.",
+        "required": [
+          "pictures"
+        ],
+        "properties": {
+          "pictures": {
+            "type": "boolean",
+            "description": "Whether the pictures people chose for their accounts are shown to those who may know them."
+          }
+        }
+      },
+      "ChangedPeople": {
+        "type": "object",
+        "description": "People to change, and how.",
+        "required": [
+          "people",
+          "change"
+        ],
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/PeopleChange"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Their accounts.",
+            "maxItems": 2000,
+            "minItems": 1
+          }
+        }
+      },
+      "EnsembleDetail": {
+        "type": "object",
+        "description": "An ensemble with who is in it and what it plays.",
+        "required": [
+          "ensemble",
+          "members",
+          "works",
+          "programmes"
+        ],
+        "properties": {
+          "ensemble": {
+            "$ref": "#/components/schemas/EnsembleView"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberView"
+            },
+            "description": "Those who lead it first, then by name; for whoever does not look after it, themselves alone."
+          },
+          "programmes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgrammeView"
+            },
+            "description": "By date, those without one last."
+          },
+          "works": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayedWork"
+            },
+            "description": "By title."
+          }
+        }
+      },
+      "EnsembleView": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "members",
+          "works",
+          "leads",
+          "manages"
+        ],
+        "properties": {
+          "colour": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As in CSS, `#rrggbb`."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "leads": {
+            "type": "boolean",
+            "description": "Whether whoever asks leads it."
+          },
+          "logo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The version of its logo, null without one."
+          },
+          "manages": {
+            "type": "boolean",
+            "description": "Whether whoever asks may change it, its members and works."
+          },
+          "members": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many are in it."
+          },
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An emoji."
+          },
+          "works": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many works it plays."
+          }
+        }
+      },
+      "FamilyView": {
+        "type": "object",
+        "description": "A family of instruments.",
+        "required": [
+          "id",
+          "name",
+          "sort",
+          "instruments"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instruments": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many instruments are in it: only without any it can be deleted."
+          },
+          "name": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GivenWorks": {
+        "type": "object",
+        "required": [
+          "works"
+        ],
+        "properties": {
+          "works": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "GrantView": {
+        "type": "object",
+        "description": "A part one member of an ensemble was granted besides those they play.",
+        "required": [
+          "account",
+          "name",
+          "part",
+          "label",
+          "work",
+          "title"
+        ],
+        "properties": {
+          "account": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Of the member."
+          },
+          "part": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "work": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "GuestLinkView": {
+        "type": "object",
+        "description": "A link for someone without an account.",
+        "required": [
+          "id",
+          "name",
+          "parts",
+          "expires_on",
+          "expired",
+          "revoked"
+        ],
+        "properties": {
+          "expired": {
+            "type": "boolean"
+          },
+          "expires_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it works."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_used_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "name": {
+            "type": "string",
+            "description": "Whom it is for."
+          },
+          "parts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many parts it shows."
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GuestPart": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "title",
+          "pages"
+        ],
+        "properties": {
+          "arranger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "GuestView": {
+        "type": "object",
+        "description": "What a guest sees.",
+        "required": [
+          "name",
+          "ensemble",
+          "expires_on",
+          "parts"
+        ],
+        "properties": {
+          "ensemble": {
+            "type": "string"
+          },
+          "expires_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string",
+            "description": "Whom the link is for."
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuestPart"
+            },
+            "description": "By work."
+          }
+        }
+      },
+      "ImportResult": {
+        "type": "object",
+        "description": "What an import did, or would do.",
+        "required": [
+          "done",
+          "rows",
+          "new_ensembles"
+        ],
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "new_ensembles": {
+            "type": "integer",
+            "description": "How many ensembles are new.",
+            "minimum": 0
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RowResult"
+            },
+            "description": "One for each row."
+          }
+        }
+      },
+      "ImportedTable": {
+        "type": "object",
+        "description": "People to import.",
+        "required": [
+          "rows"
+        ],
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableRow"
+            },
+            "maxItems": 2000,
+            "minItems": 1
+          },
+          "trial": {
+            "type": "boolean",
+            "description": "Only say what would be done."
+          }
+        }
+      },
+      "InstrumentView": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "family",
+          "family_id",
+          "aliases",
+          "sort",
+          "uses"
+        ],
+        "properties": {
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Other names it is found by."
+          },
+          "family": {
+            "type": "string",
+            "description": "The name of its family."
+          },
+          "family_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Its place in the family."
+          },
+          "transposition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key it sounds in, if not C."
+          },
+          "uses": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many parts and members have it: only without any it can be deleted."
+          }
+        }
+      },
+      "ItemView": {
+        "type": "object",
+        "description": "A work, or without one a break with a label.",
+        "properties": {
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Of the work or the break."
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "work": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemWork"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ItemWork": {
+        "type": "object",
+        "description": "What a performing rights society wants to know of a work.",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "arranger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lyricist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "society_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "Language": {
+        "type": "string",
+        "description": "The language of the library: of its instruments, roles and groups.",
+        "enum": [
+          "en",
+          "de",
+          "pl"
+        ]
+      },
+      "LayerView": {
+        "type": "object",
+        "description": "What is written on a part for one circle of people.",
+        "required": [
+          "edits",
+          "pages"
+        ],
+        "properties": {
+          "edits": {
+            "type": "boolean",
+            "description": "Whether whoever asks may change it."
+          },
+          "ensemble": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The ensemble whose players see it; null for one's own."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Of the ensemble."
+          },
+          "pages": {
+            "type": "object",
+            "description": "Strokes by page, from 1.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Stroke"
+              }
+            },
+            "propertyNames": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Null as long as nobody wrote anything."
+          }
+        }
+      },
+      "LibraryView": {
+        "type": "object",
+        "description": "The library, for someone in it.",
+        "required": [
+          "name",
+          "language",
+          "role",
+          "pictures"
+        ],
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "logo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The version of its logo, null without one."
+          },
+          "name": {
+            "type": "string"
+          },
+          "pictures": {
+            "type": "boolean",
+            "description": "Whether the pictures people chose for their accounts are shown to those who may know them."
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role",
+            "description": "The role of whoever asks."
+          }
+        }
+      },
+      "LoanView": {
+        "type": "object",
+        "description": "Something lent from the archive.",
+        "required": [
+          "id",
+          "work",
+          "title",
+          "item",
+          "quantity",
+          "borrower_name",
+          "lent_on"
+        ],
+        "properties": {
+          "borrower": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The account, if whoever borrowed it has one here."
+          },
+          "borrower_name": {
+            "type": "string",
+            "description": "Their name when it was lent."
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "type": "string"
+          },
+          "lent_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "returned_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "title": {
+            "type": "string",
+            "description": "Of the work."
+          },
+          "work": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "MemberView": {
+        "type": "object",
+        "description": "Someone in an ensemble.",
+        "required": [
+          "account",
+          "name",
+          "leads",
+          "plays"
+        ],
+        "properties": {
+          "account": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "leads": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaysView"
+            }
+          }
+        }
+      },
+      "Merge": {
+        "type": "object",
+        "required": [
+          "into"
+        ],
+        "properties": {
+          "into": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The instrument that stays."
+          }
+        }
+      },
+      "Method": {
+        "type": "string",
+        "description": "Where the text of a page came from.",
+        "enum": [
+          "text_layer",
+          "ocr",
+          "none"
+        ]
+      },
+      "MyEnsemble": {
+        "type": "object",
+        "description": "An ensemble whoever asks is in, with the works they have parts of there.",
+        "required": [
+          "ensemble",
+          "works",
+          "programmes"
+        ],
+        "properties": {
+          "ensemble": {
+            "$ref": "#/components/schemas/EnsembleView"
+          },
+          "programmes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgrammeView"
+            },
+            "description": "By date, those without one last."
+          },
+          "works": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyWork"
+            },
+            "description": "By title."
+          }
+        }
+      },
+      "MyPart": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "pages",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "marked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When something was last written on it that whoever asks sees; null if there is nothing."
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages it has."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When its PDF was made."
+          }
+        }
+      },
+      "MyWork": {
+        "type": "object",
+        "description": "A work with the parts of it that whoever asks sees.",
+        "required": [
+          "id",
+          "title",
+          "parts"
+        ],
+        "properties": {
+          "arranger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyPart"
+            },
+            "description": "In the order of the instruments."
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "NewEnsemble": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          }
+        }
+      },
+      "NewFamily": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "sort": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "If it is missing it stays where it is, and a new one comes last."
+          }
+        }
+      },
+      "NewGuestLink": {
+        "type": "object",
+        "description": "A link to make.",
+        "required": [
+          "name",
+          "parts",
+          "expires_on"
+        ],
+        "properties": {
+          "expires_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it works, at most 366 days from now."
+          },
+          "name": {
+            "type": "string",
+            "description": "Whom it is for: 1 to 120 characters."
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "1 to 200 parts of works the ensemble plays."
+          }
+        }
+      },
+      "NewGuestLinkView": {
+        "type": "object",
+        "required": [
+          "url",
+          "expires_on"
+        ],
+        "properties": {
+          "expires_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "url": {
+            "type": "string",
+            "description": "To pass on: whoever has it sees the parts."
+          }
+        }
+      },
+      "NewInstrument": {
+        "type": "object",
+        "required": [
+          "name",
+          "family_id"
+        ],
+        "properties": {
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30
+          },
+          "family_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "sort": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Its place in the family; if it is missing it stays where it is, and a new one comes last."
+          },
+          "transposition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 10
+          }
+        }
+      },
+      "NewItem": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "A work; one the ensemble does not have yet becomes its own.",
+            "required": [
+              "work",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "work"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "work": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "An interval or a speech.",
+            "required": [
+              "label",
+              "kind"
+            ],
+            "properties": {
+              "duration_seconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "break"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "NewLibrary": {
+        "type": "object",
+        "description": "A library to set up.",
+        "required": [
+          "name",
+          "language"
+        ],
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          }
+        }
+      },
+      "NewLoan": {
+        "type": "object",
+        "description": "Something to lend.",
+        "required": [
+          "item"
+        ],
+        "properties": {
+          "borrower": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Someone in the library."
+          },
+          "borrower_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Or the name of someone else."
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "item": {
+            "type": "string",
+            "description": "As on the paper: \"Trompete 2\", \"complete set\"; 1 to 120 characters."
+          },
+          "lent_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Today, if it is missing."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "At most 300 characters."
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 to 999 copies."
+          },
+          "returned_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "NewLook": {
+        "type": "object",
+        "description": "How an ensemble looks without a logo; what is missing is cleared.",
+        "properties": {
+          "colour": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As in CSS, `#rrggbb`."
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An emoji."
+          }
+        }
+      },
+      "NewMarkings": {
+        "type": "object",
+        "description": "Everything someone writes on a part for one circle of people.",
+        "required": [
+          "pages"
+        ],
+        "properties": {
+          "pages": {
+            "type": "object",
+            "description": "Strokes by page, from 1; at most 5000.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Stroke"
+              }
+            },
+            "propertyNames": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The `updated_at` of what it was written on, null if there was nothing."
+          }
+        }
+      },
+      "NewMember": {
+        "type": "object",
+        "description": "How someone is in an ensemble.",
+        "properties": {
+          "leads": {
+            "type": "boolean"
+          },
+          "plays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaysView"
+            }
+          }
+        }
+      },
+      "NewOrder": {
+        "type": "object",
+        "description": "Everything played at a concert, in its order.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewItem"
+            },
+            "maxItems": 200
+          }
+        }
+      },
+      "NewPart": {
+        "type": "object",
+        "description": "A part as it is to be cut.",
+        "required": [
+          "source",
+          "label",
+          "pages"
+        ],
+        "properties": {
+          "instrument": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Which of several parts for the instrument.",
+            "minimum": 1
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Pages of the file, from 1, each once, in the order of the part.",
+            "minItems": 1
+          },
+          "source": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A file of the work."
+          }
+        }
+      },
+      "NewPerson": {
+        "type": "object",
+        "description": "Someone to add.",
+        "required": [
+          "name",
+          "address",
+          "role"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "NewProgramme": {
+        "type": "object",
+        "description": "What is known about a concert; what is missing is cleared.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_time": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As `19:30`."
+          },
+          "venue": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          }
+        }
+      },
+      "NewRole": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "NewWork": {
+        "type": "object",
+        "description": "What is known about a work; what is missing or empty is not known.",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "archive_location": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where its paper is."
+          },
+          "arranger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "difficulty": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "maximum": 6,
+            "minimum": 1
+          },
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "instrumentation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For whom it is, e.g. \"Symphonic band\" or \"SATB\"."
+          },
+          "lyricist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "society_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its number at the performing rights society."
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where it was bought, under which licence."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1
+          }
+        }
+      },
+      "PartView": {
+        "type": "object",
+        "description": "Pages of a file, for whoever plays them.",
+        "required": [
+          "id",
+          "source",
+          "label",
+          "pages",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instrument": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Pages of the file, from 1, in the order of the part."
+          },
+          "source": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When its PDF was made."
+          }
+        }
+      },
+      "PasswordLink": {
+        "type": "object",
+        "description": "Where someone chooses their password, once. Whoever has the link has the account.",
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "PeopleChange": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Gives them this role, for an admin.",
+            "required": [
+              "role",
+              "do"
+            ],
+            "properties": {
+              "do": {
+                "type": "string",
+                "enum": [
+                  "role"
+                ]
+              },
+              "role": {
+                "$ref": "#/components/schemas/Role"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Puts them into an ensemble, or has them play one more instrument there.",
+            "required": [
+              "ensemble",
+              "do"
+            ],
+            "properties": {
+              "do": {
+                "type": "string",
+                "enum": [
+                  "join"
+                ]
+              },
+              "ensemble": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "instrument": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "number": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "description": "The number of the part; every one if it is missing.",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Takes them out of an ensemble.",
+            "required": [
+              "ensemble",
+              "do"
+            ],
+            "properties": {
+              "do": {
+                "type": "string",
+                "enum": [
+                  "leave"
+                ]
+              },
+              "ensemble": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Takes them out of the library and its ensembles, for an admin. Their accounts stay.",
+            "required": [
+              "do"
+            ],
+            "properties": {
+              "do": {
+                "type": "string",
+                "enum": [
+                  "remove"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "PersonView": {
+        "type": "object",
+        "description": "Someone in the library.",
+        "required": [
+          "account",
+          "name",
+          "address",
+          "role",
+          "active",
+          "ensembles"
+        ],
+        "properties": {
+          "account": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether they can sign in."
+          },
+          "address": {
+            "type": "string",
+            "description": "What they sign in with."
+          },
+          "ensembles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of their ensembles."
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "PlayedPart": {
+        "type": "object",
+        "description": "A part with what it is of, to play from.",
+        "required": [
+          "id",
+          "label",
+          "pages",
+          "updated_at",
+          "work",
+          "title"
+        ],
+        "properties": {
+          "arranger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "integer",
+            "description": "How many pages it has.",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When its PDF was made."
+          },
+          "work": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PlayedWork": {
+        "type": "object",
+        "description": "A work an ensemble plays.",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "arranger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaysView": {
+        "type": "object",
+        "description": "An instrument someone plays.",
+        "required": [
+          "instrument"
+        ],
+        "properties": {
+          "instrument": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The number of their part; every one if it is missing.",
+            "minimum": 1
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "description": "Why something was not done.",
+        "required": [
+          "code",
+          "error"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "To go by, e.g. `needs_admin`."
+          },
+          "error": {
+            "type": "string",
+            "description": "In words."
+          }
+        }
+      },
+      "ProgrammeView": {
+        "type": "object",
+        "description": "A concert of an ensemble.",
+        "required": [
+          "id",
+          "ensemble",
+          "name",
+          "items"
+        ],
+        "properties": {
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "ensemble": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemView"
+            },
+            "description": "Works and breaks in the order they are played."
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_time": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As `19:30`."
+          },
+          "venue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ProposalView": {
+        "type": "object",
+        "description": "Pages of a file that seem to be one part.",
+        "required": [
+          "score",
+          "pages"
+        ],
+        "properties": {
+          "instrument": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            },
+            "description": "From 1."
+          },
+          "printed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What is at the top of its first page; null for pages before the first that names a part."
+          },
+          "score": {
+            "type": "boolean",
+            "description": "A score, not one instrument."
+          }
+        }
+      },
+      "RecognitionView": {
+        "type": "object",
+        "description": "What the first page of a PDF says, for a person to check.",
+        "required": [
+          "method",
+          "ai"
+        ],
+        "properties": {
+          "ai": {
+            "type": "boolean",
+            "description": "Whether an AI looked at the page as well."
+          },
+          "arranger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clef": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Only an AI reads the first staff."
+          },
+          "composer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instrument": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The instrument of the library it is for."
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lyricist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/Method"
+          },
+          "number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "part": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The part as printed."
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "time_signature": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "RecordingKind": {
+        "type": "string",
+        "description": "The whole work, or something to practise with.",
+        "enum": [
+          "full",
+          "practice"
+        ]
+      },
+      "RecordingOrigin": {
+        "type": "string",
+        "description": "Whether people played it, or a machine.",
+        "enum": [
+          "recorded",
+          "generated"
+        ]
+      },
+      "RecordingView": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AboutRecording"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "work"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "work": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ],
+        "description": "A recording of a work."
+      },
+      "Role": {
+        "type": "string",
+        "description": "What someone may do in the library; each includes what the ones after it may.",
+        "enum": [
+          "admin",
+          "library",
+          "leader",
+          "member"
+        ]
+      },
+      "RowOutcome": {
+        "type": "string",
+        "description": "What a row does.",
+        "enum": [
+          "new",
+          "added",
+          "existing",
+          "problem"
+        ]
+      },
+      "RowProblem": {
+        "type": "string",
+        "enum": [
+          "no_name",
+          "bad_address",
+          "unknown_role",
+          "two_roles",
+          "address_in_use",
+          "ensemble_name",
+          "instrument_without_ensemble",
+          "unknown_instrument",
+          "number_without_instrument",
+          "bad_number"
+        ]
+      },
+      "RowResult": {
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "properties": {
+          "link": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PasswordLink",
+                "description": "For an account that was made."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/RowOutcome"
+          },
+          "problem": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RowProblem",
+                "description": "What is wrong with it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "SourceView": {
+        "type": "object",
+        "description": "A PDF of a work, as it was uploaded.",
+        "required": [
+          "id",
+          "file_name",
+          "pages",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages it has."
+          }
+        }
+      },
+      "StatusView": {
+        "type": "object",
+        "description": "Where whoever asks stands.",
+        "required": [
+          "account",
+          "set_up",
+          "may_set_up",
+          "largest_upload",
+          "ai"
+        ],
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountView"
+          },
+          "ai": {
+            "type": "boolean",
+            "description": "Whether first pages also go to an AI the operator connected."
+          },
+          "largest_upload": {
+            "type": "integer",
+            "description": "The largest PDF that is taken, in bytes.",
+            "minimum": 0
+          },
+          "library": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LibraryView",
+                "description": "Null for someone who is not in it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "may_set_up": {
+            "type": "boolean",
+            "description": "Whether they may set the library up."
+          },
+          "set_up": {
+            "type": "boolean",
+            "description": "Whether the organisation has a library."
+          }
+        }
+      },
+      "StepDone": {
+        "type": "object",
+        "required": [
+          "done"
+        ],
+        "properties": {
+          "done": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StepName": {
+        "type": "string",
+        "description": "A step of setting a library up.",
+        "enum": [
+          "logo",
+          "instruments",
+          "ensembles",
+          "people",
+          "music",
+          "mail",
+          "notice",
+          "backups"
+        ]
+      },
+      "StepView": {
+        "type": "object",
+        "required": [
+          "step",
+          "done",
+          "optional",
+          "ticked"
+        ],
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "optional": {
+            "type": "boolean",
+            "description": "Not every library needs it."
+          },
+          "step": {
+            "$ref": "#/components/schemas/StepName"
+          },
+          "ticked": {
+            "type": "boolean",
+            "description": "Admins tick it; the others are seen from the data."
+          }
+        }
+      },
+      "Stroke": {
+        "type": "object",
+        "required": [
+          "tool",
+          "colour",
+          "width",
+          "points"
+        ],
+        "properties": {
+          "colour": {
+            "type": "string",
+            "description": "As in CSS, `#rrggbb`."
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              }
+            },
+            "description": "Shares of the page across and down, from its top left corner; at most 2000."
+          },
+          "tool": {
+            "$ref": "#/components/schemas/StrokeTool"
+          },
+          "width": {
+            "type": "number",
+            "format": "double",
+            "description": "A share of the width of the page, at most 0.05."
+          }
+        }
+      },
+      "StrokeTool": {
+        "type": "string",
+        "enum": [
+          "pen",
+          "highlighter"
+        ]
+      },
+      "SuggestionsView": {
+        "type": "object",
+        "description": "What was written about works before, the most used first.",
+        "required": [
+          "composers",
+          "arrangers",
+          "publishers",
+          "instrumentations",
+          "tags"
+        ],
+        "properties": {
+          "arrangers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "composers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "instrumentations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publishers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SystemView": {
+        "type": "object",
+        "description": "What the server can do and how much the library holds.",
+        "required": [
+          "version",
+          "public_url",
+          "mail",
+          "ocr",
+          "ai",
+          "largest_upload",
+          "people",
+          "ensembles",
+          "works",
+          "parts",
+          "recordings",
+          "steps"
+        ],
+        "properties": {
+          "ai": {
+            "type": "boolean",
+            "description": "Whether an AI elsewhere looks at first pages."
+          },
+          "ensembles": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "largest_upload": {
+            "type": "integer",
+            "description": "In bytes.",
+            "minimum": 0
+          },
+          "mail": {
+            "type": "boolean",
+            "description": "Whether mail can be sent."
+          },
+          "ocr": {
+            "type": "boolean",
+            "description": "Whether scans are read."
+          },
+          "parts": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "public_url": {
+            "type": "string"
+          },
+          "recordings": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepView"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "works": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TableRow": {
+        "type": "object",
+        "description": "One person, or one more ensemble or instrument of theirs.",
+        "required": [
+          "name",
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "ensemble": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Made if it is not there."
+          },
+          "instrument": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "By any of its names."
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The number of the part; every one if it is missing.",
+            "minimum": 1
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`member`, `leader`, `library` or `admin`, also in German and Polish; member if it is missing."
+          }
+        }
+      },
+      "WorkDetail": {
+        "type": "object",
+        "description": "A work with its files and parts.",
+        "required": [
+          "work",
+          "sources",
+          "parts"
+        ],
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartView"
+            },
+            "description": "In the order of the instruments."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceView"
+            },
+            "description": "In the order they came."
+          },
+          "work": {
+            "$ref": "#/components/schemas/WorkView"
+          }
+        }
+      },
+      "WorkEntry": {
+        "type": "object",
+        "description": "A work in a list.",
+        "required": [
+          "id",
+          "title",
+          "tags",
+          "updated_at",
+          "sources",
+          "parts"
+        ],
+        "properties": {
+          "archive_location": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "arranger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "difficulty": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instrumentation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lyricist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many parts it has."
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "society_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many files it has."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WorkView": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "tags",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "archive_location": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "arranger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "composer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "difficulty": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "1 to 6."
+          },
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instrumentation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lyricist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "society_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "library",
+      "description": "The library of the organisation and who asks"
+    },
+    {
+      "name": "people",
+      "description": "Who is in the library"
+    },
+    {
+      "name": "works",
+      "description": "Works, their files and the parts cut from them"
+    },
+    {
+      "name": "recordings",
+      "description": "Recordings of works, to listen to and to practise with"
+    },
+    {
+      "name": "guests",
+      "description": "Links to parts for people without an account"
+    },
+    {
+      "name": "loans",
+      "description": "Printed parts lent from the archive"
+    },
+    {
+      "name": "instruments",
+      "description": "The instruments and their families"
+    },
+    {
+      "name": "ensembles",
+      "description": "Ensembles, who is in them and what they play"
+    }
+  ]
+}

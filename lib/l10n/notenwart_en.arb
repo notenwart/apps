@@ -1,0 +1,174 @@
+{
+  "@@locale": "en",
+  "appTitle": "notenwart",
+  "signIn": "Sign in",
+  "signInAgain": "Sign in again",
+  "signInHint": "With the address and the password of your notenwart server.",
+  "server": "Server",
+  "serverHint": "noten.example.org",
+  "serverWrong": "This is not an address the app can use. It has to start with https; http only works for this device itself.",
+  "address": "Email address",
+  "password": "Password",
+  "codeTitle": "Second factor",
+  "codeLabel": "Code",
+  "codeNote": "The code from the authenticator app, or a recovery code.",
+  "codeWrong": "That code was not right. Please try the current one.",
+  "wrongPassword": "Address or password is wrong. Accounts that only have a passkey, or that sign in through their organisation (SSO), cannot sign in to the app yet: they need a password as well.",
+  "onlyPasskey": "This account asks for a passkey as its second factor. The app cannot do that yet. Set up an authenticator app in the account as well, then sign in here.",
+  "setUpFactor": "This account has to set up a second factor first. Please do so in the browser, then sign in here.",
+  "noKeyStore": "The key store of this device does not open. Without it the app does not keep a session.",
+  "sessionEnded": "The session has ended. The parts are gone from this device; after signing in, the app fetches them again.",
+  "notTold": "Signed out, and everything is gone from this device. The server could not be reached: it ends the session by itself when its time is over.",
+  "locked": "The app cannot get at what it keeps on this device. Unlock the key store, then try again.",
+  "tryAgain": "Try again",
+  "unreachable": "The server cannot be reached.",
+  "badCertificate": "The server cannot prove that it is the one named. Nothing was sent to it.",
+  "moved": "This address sends on to another one. Please enter the address where the server really is.",
+  "stranger": "Somebody answers there, but not a notenwart server.",
+  "broken": "The server has a problem. Please try again later.",
+  "tooMany": "Too many attempts. Please wait a while.",
+  "offlineSince": "{trouble} Shown is what this device has, as of {date}.",
+  "@offlineSince": {
+    "placeholders": {
+      "trouble": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineNothing": "{trouble} Nothing is kept on this device.",
+  "@offlineNothing": {
+    "placeholders": {
+      "trouble": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEndsSoon": "This session ends on {date}. Without signing in again, the parts go from this device then.",
+  "@sessionEndsSoon": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noRoom": "Not all parts could be kept: there is no room on this device, or the app may not write there.",
+  "outside": "This account is not a member of the library. Whoever runs it can add you.",
+  "noEnsembles": "Here will be the music of your ensembles, once you are in one.",
+  "noParts": "There is no part for you here yet.",
+  "search": "Search for a title, a composer, a part",
+  "nothingFound": "Nothing found.",
+  "refresh": "Refresh",
+  "account": "Account and settings",
+  "keepHere": "Keep on this device",
+  "keepHereHint": "Your parts of this ensemble, also without a connection",
+  "fetching": "Fetching part {done} of {all}",
+  "@fetching": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "programmes": "Programmes",
+  "earlier": "Earlier programmes ({count})",
+  "@earlier": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "works": "Works",
+  "onDevice": "On this device",
+  "needsConnection": "Only with a connection",
+  "pageCount": "{count, plural, one{1 page} other{{count} pages}}",
+  "@pageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPartInWork": "No part for you",
+  "programmeGone": "This programme is no longer there.",
+  "programmeEmpty": "Nothing is on this programme yet.",
+  "minutes": "{count} min",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "previousPiece": "Previous piece",
+  "nextPiece": "Next piece",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "pageOf": "Page {page} of {all}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesOf": "Pages {first} and {last} of {all}",
+  "@pagesOf": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "onePage": "One page",
+  "twoPages": "Two pages",
+  "fullScreen": "Full screen",
+  "leaveFullScreen": "Leave full screen",
+  "oldVersion": "The server has a newer version of this part, but cannot be reached.",
+  "incomplete": "Something on this page cannot be shown. Please compare it with the printed part.",
+  "marked": "This part has markings. The app does not show them yet; the browser does.",
+  "partGone": "This part is no longer yours to read.",
+  "partNotReady": "The server is still preparing this part. Please try again in a moment.",
+  "partUnreadable": "This part cannot be shown.",
+  "partNoRoom": "The part cannot be put on this device: there is no room, or the app may not write there.",
+  "signedInAs": "Signed in as",
+  "signedInUntil": "Signed in until {date}",
+  "@signedInUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "signedInUntilHint": "After that the parts go from this device. Signing in again before keeps them.",
+  "signOut": "Sign out",
+  "signOutSure": "Sign out? Everything of this account goes from this device, also the parts that are kept.",
+  "appearance": "Appearance",
+  "asSystem": "As the system",
+  "light": "Light",
+  "dark": "Dark",
+  "about": "About this app",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
+}

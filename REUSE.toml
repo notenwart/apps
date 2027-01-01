@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+# Licence and copyright of files that cannot carry a header (REUSE specification 3.3). Source files name their own
+# licence in an SPDX header.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G. and the notenwart contributors"
+SPDX-License-Identifier = "MIT"
+
+# The logo and the app icons: made from notenwart/brand's png/ and web/ by changing their size alone, and under its licence.
+[[annotations]]
+path = ["assets/brand/**", "macos/Runner/Assets.xcassets/AppIcon.appiconset/*.png",
+  "ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png", "android/app/src/main/res/mipmap-*/ic_launcher.png",
+  "windows/runner/resources/app_icon.ico"]
+precedence = "override"
+SPDX-FileCopyrightText = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G."
+SPDX-License-Identifier = "CC-BY-ND-4.0"

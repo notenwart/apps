@@ -1,0 +1,3 @@
+#include "Generated.xcconfig"
+// The Rust side is built for arm64 alone: no simulator of another processor.
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386 x86_64

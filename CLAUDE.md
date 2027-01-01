@@ -1,0 +1,78 @@
+<!-- SPDX-License-Identifier: MIT -->
+# CLAUDE.md – notenwart apps
+
+Rules for working in this repository. This file is public: nothing personal goes here.
+
+## What this is
+
+The app of notenwart for macOS, iOS, Android, Linux and Windows: one's own parts, to play from, also without a connection.
+A falkOSS project. The README has what it does and the layout.
+
+## Practices
+
+The rules every falkOSS project follows are in
+[falkoss/starterpack, docs/practices.md](https://github.com/falkoss/starterpack/blob/main/docs/practices.md), checked by its
+`bin/check-project`. What this repository does differently goes into a section "Deviations from falkOSS practices" here.
+
+## Principles
+
+- **Everything included**, **no telemetry**: the app connects to the server somebody named, and to nothing else.
+- **On the open API only.** notenwart is AGPL, this is MIT: no code, types or helpers from notenwart/notenwart, not even small
+  ones. `api/openapi.json` is MIT and the only thing copied; signing in follows kernoid's documentation.
+- **The server decides** who sees what. The app shows what it gets and works out no rights of its own.
+- **On kernoid's kit:** pages are built from `kernoid_ui` – no Material, no Cupertino. What the kit lacks is asked of kernoid,
+  not copied. PDFs are drawn by hayro through `kernoid_bridge`; no PDFium.
+- **Fit for app stores:** nothing under GPL, AGPL or LGPL among the dependencies, no code loaded at run time.
+
+## Rules
+
+- English in code, docs and commits; commits signed off (`git commit -s`). An SPDX header in every own source file.
+- No personal data in tracked files (names, paths like `/Users/…`, hostnames, keys, passwords).
+- Claims need a source; unverified statements are marked **OPEN**.
+- Every direct dependency from outside the falkOSS stack has its reason in `dependencies.toml`.
+- Texts: `lib/l10n/notenwart_en.arb` is the source, `_de` and `_pl` have every key; then `flutter gen-l10n`.
+- After copying a new `api/openapi.json`: `dart run tool/generate.dart`. Never edit `lib/api/api.g.dart`.
+- The logo and icons are copies from notenwart/brand, changed in size alone (CC BY-ND 4.0).
+- What users notice goes into `CHANGELOG.md` under `[Unreleased]`, in the commit that changes it.
+
+## What is not obvious
+
+- **Sessions, not tokens:** a program with kernoid in it takes kernoid's sessions alone, so there is a password and a code, and
+  accounts with only a passkey or another provider are refused with a reason (`lib/api/sessions.dart`).
+- **Files are deleted only on a certain no.** `Refused.certain` means that notenwart or kernoid said it in its own words. A 403
+  or 404 of a proxy in between must not cost anybody their parts.
+- **Two ways of ending:** signing out, or another account, removes everything. A session that ended removes the parts but keeps
+  what was chosen, so that the same person has them back after signing in.
+- **The key store before the folder:** signing out forgets the login first. If the app is stopped in between, the next start
+  finds nobody signed in and throws the rest away.
+- **The shelf works in turn** (`lib/app/shelf.dart`): what changes the folder waits for what changed it before, and work begun
+  before a clearing writes nothing after it. Ids become names of files, so they are checked first.
+- **`_KitTexts`** (`lib/app/app.dart`): the kit has no Polish; its words are English there.
+- **The kit's packages** name each other by path: `pubspec.yaml` names all of them again in `dependency_overrides`. Raise the
+  tag everywhere at once.
+- **`NOTENWART_TEST`** gives the integration test a login of its own in the key store. Never run the test without it: it signs
+  out. `tool/try.dart` sets it.
+- macOS slows down an app whose window is covered; the integration test holds `PlayingScreen.stayOn` against that.
+
+## Checks
+
+```sh
+dart format --output=none --set-exit-if-changed lib integration_test test tool
+flutter analyze && flutter test
+dart run tool/generate.dart && flutter gen-l10n && git diff --exit-code lib/api lib/l10n
+reuse lint
+```
+
+Against a notenwart filled by its `scripts/rehearse.py`: `dart run tool/try.dart <address> <state.json> [device]`. It is not
+part of CI; run it before a release.
+
+## Releases
+
+1. In one commit: the version in `pubspec.yaml` and `lib/app/version.dart`, and the changelog's `[Unreleased]` renamed to
+   `[X.Y.Z] – YYYY-MM-DD`. The first two places are notenwart's. `scripts/release-check.sh X.Y.Z` says what is missing.
+2. Push it to main and let CI pass; then tag it `vX.Y.Z` and push the tag.
+3. `.github/workflows/release.yml` builds for macOS, Windows and Linux, waits once for a maintainer's approval, and makes the
+   release on GitHub.
+
+Before the first tag the environment `release` needs a reviewer. **OPEN:** signing for macOS and Windows, packages for phones
+and tablets; neither workflow has run yet.

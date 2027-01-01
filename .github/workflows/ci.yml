@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: MIT
+# The app on all five platforms: format, analysis and tests of Dart, the generated files compared, and a build for macOS,
+# iOS (simulator), Linux, Android and Windows. kernoid's app kit comes from git at a release's tag and brings its native
+# library as source, which the build compiles with the Rust it names (scripts/rust-toolchain.sh). Flutter comes from its
+# repository at the version named here. The licence check (REUSE) and the sign-off (DCO) on every commit come from
+# falkoss/starterpack, pinned by commit; actions are pinned by commit, with the version as a comment. The apps of a release
+# are release.yml's.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.0
+
+jobs:
+  # Which Mac `apple` takes: the organisation's own if it is online, else GitHub's.
+  mac:
+    uses: falkoss/starterpack/.github/workflows/macos-runner.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
+    secrets:
+      RUNNERS_TOKEN: ${{ secrets.RUNNERS_TOKEN }}
+
+  apple:
+    needs: mac
+    runs-on: ${{ fromJSON(needs.mac.outputs.runner) }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      # What GitHub's machines bring and a Mac of our own may lack; once there, it stays.
+      - uses: falkoss/starterpack/.github/actions/rustup@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
+      - name: The iOS simulator's platform
+        if: runner.environment == 'self-hosted'
+        run: |
+          xcrun simctl list runtimes | grep -q '^iOS' || xcodebuild -downloadPlatform iOS
+      - run: flutter pub get --enforce-lockfile
+      - run: scripts/rust-toolchain.sh
+      - name: Generated files up to date
+        run: |
+          dart run tool/generate.dart
+          flutter gen-l10n
+          git diff --exit-code lib/api lib/l10n
+      - run: dart format --output=none --set-exit-if-changed lib integration_test test tool
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build macos --debug
+      - run: flutter build ios --simulator --debug
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          # Git Bash on Windows runs the batch file, not the shell script.
+          if [[ "$RUNNER_OS" == Windows ]]; then echo "FLUTTER=flutter.bat" >> "$GITHUB_ENV"; else echo "FLUTTER=flutter" >> "$GITHUB_ENV"; fi
+      - name: Libraries for Linux – GTK
+        if: runner.os == 'Linux'
+        uses: falkoss/starterpack/.github/actions/nix@afb447f1a95b2337f240b02bc1770377b77f3cd6
+        with:
+          libraries: clang cmake ninja pkg-config gtk3
+      - run: $FLUTTER pub get --enforce-lockfile
+      - run: scripts/rust-toolchain.sh
+      - name: Build
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            # What the kit builds from C is configured by perl; Git Bash's own comes first otherwise, and lacks modules.
+            PATH="/c/Strawberry/perl/bin:$PATH" "$FLUTTER" build windows --debug
+          else
+            with-libraries "$FLUTTER" build linux --debug
+          fi
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Room on the disk – tools of the runner the build does not use
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/.ghcup "$AGENT_TOOLSDIRECTORY/CodeQL" && df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: scripts/rust-toolchain.sh
+      # One architecture is enough to see that it builds.
+      - run: flutter build apk --debug --target-platform android-arm64
+      # Started by hand, the app as it would be released, to be tried on a device. Signed with the runner's throwaway key.
+      - if: github.event_name == 'workflow_dispatch'
+        run: flutter build apk --release --target-platform android-arm64
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notenwart-android-arm64-test
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  licences:
+    uses: falkoss/starterpack/.github/workflows/reuse.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
+  sign-off:
+    uses: falkoss/starterpack/.github/workflows/dco.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79

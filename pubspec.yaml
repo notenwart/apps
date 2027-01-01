@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: MIT
+name: notenwart
+description: "The desktop and mobile app of notenwart: one's own parts, to play from, also without a connection."
+publish_to: 'none'
+version: 0.2.1+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  # kernoid's app kit (MIT), from kernoid/kernoid at a release: the design system, the shared texts, the system's key store,
+  # and the Rust side that draws PDFs (hayro), which kernoid_native builds into the app. kernoid's shell and account are
+  # not used: they sign in to a kernoid by itself, not to a program with kernoid in it.
+  kernoid_bridge:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_bridge
+  kernoid_l10n:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_l10n
+  kernoid_native:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_native
+  kernoid_shell:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_shell
+  kernoid_ui:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_ui
+  path_provider: ^2.1.6
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+# The kit's packages name each other by path: an app names every one of them again.
+dependency_overrides:
+  kernoid_bridge:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_bridge
+  kernoid_l10n:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_l10n
+  kernoid_native:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_native
+  kernoid_sdk:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_sdk
+  kernoid_shell:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_shell
+  kernoid_ui:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.13.2
+      path: kit/flutter/kernoid_ui
+
+flutter:
+  uses-material-design: false
+  generate: true
+  assets:
+    - assets/brand/

@@ -1,0 +1,254 @@
+// SPDX-License-Identifier: MIT
+// The pages without a server and without the Rust side: what is on them in every language, and playing from them.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kernoid_bridge/kernoid_bridge.dart' show PdfError;
+import 'package:kernoid_shell/kernoid_shell.dart' show KeyStore;
+import 'package:notenwart/api/api.g.dart';
+import 'package:notenwart/app/app.dart';
+import 'package:notenwart/app/login.dart';
+import 'package:notenwart/app/model.dart';
+import 'package:notenwart/app/score.dart';
+
+import 'support.dart';
+
+/// Somebody signed in, without a server behind it.
+class _Model extends AppModel {
+  _Model(super.root, {this.signedIn = true}) {
+    starting = false;
+    library = 'Notenschrank';
+    music = read(someMusic());
+  }
+
+  final bool signedIn;
+  final opened = <String>[];
+
+  @override
+  Login? get login => signedIn
+      ? Login(
+          server: Uri.parse('https://noten.example.org'),
+          account: tim,
+          address: 'tim@band.example',
+          name: 'Tim',
+          expiresAt: DateTime.now().add(const Duration(days: 20)),
+          token: 'ks1.x',
+        )
+      : null;
+
+  @override
+  Future<OpenPart> open(MyPart part) async {
+    opened.add(part.id);
+    return OpenPart(part.id);
+  }
+
+  @override
+  Future<void> refresh() async {}
+}
+
+/// Three pages of paper.
+class _Paper implements Score {
+  @override
+  final List<ui.Size> pages = List.filled(3, const ui.Size(595, 842));
+  bool closed = false;
+
+  @override
+  Future<DrawnPage> draw(int page, int width) async {
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
+    return DrawnPage(recorder.endRecording().toImageSync(8, 8), incomplete: page == 2);
+  }
+
+  @override
+  void close() => closed = true;
+}
+
+void main() {
+  late Directory root;
+  final papers = <_Paper>[];
+  final reallyOpen = Score.open;
+  setUp(() {
+    KeyStore.instance = KeyStore.memory();
+    root = Directory.systemTemp.createTempSync('notenwart-test-');
+    papers.clear();
+    Score.open = (_) async {
+      papers.add(_Paper());
+      return papers.last;
+    };
+  });
+  tearDown(() {
+    Score.open = reallyOpen;
+    root.deleteSync(recursive: true);
+  });
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  Future<_Model> show(WidgetTester tester, {Size size = const Size(500, 900), bool signedIn = true}) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final model = _Model(root, signedIn: signedIn);
+    addTearDown(model.dispose);
+    await tester.pumpWidget(NotenwartApp(model: model));
+    await settle(tester);
+    return model;
+  }
+
+  Future<void> openFirst(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('part-$march')));
+    await settle(tester);
+  }
+
+  Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+    await tester.sendKeyEvent(key);
+    await settle(tester);
+  }
+
+  bool page(int number) => find.byKey(ValueKey('page-$number')).evaluate().isNotEmpty;
+
+  /// Takes the pages off the screen, so that their timers end.
+  Future<void> leave(WidgetTester tester) => tester.pumpWidget(const SizedBox());
+
+  testWidgets('every language fits on a small phone', (tester) async {
+    for (final language in ['en', 'de', 'pl', 'fr']) {
+      tester.platformDispatcher.localesTestValue = [Locale(language)];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      for (final signedIn in [false, true]) {
+        await show(tester, size: const Size(360, 640), signedIn: signedIn);
+        expect(tester.takeException(), isNull, reason: language);
+        if (!signedIn) {
+          final words = {'de': 'Anmelden', 'pl': 'Zaloguj się'}[language] ?? 'Sign in';
+          expect(find.text(words), findsOneWidget);
+        } else {
+          await tester.tap(find.byKey(const ValueKey('account')));
+          await settle(tester);
+          expect(tester.takeException(), isNull, reason: language);
+        }
+        await leave(tester);
+      }
+    }
+  });
+
+  testWidgets('turns pages with keys and goes on to the next piece', (tester) async {
+    final model = await show(tester);
+    await openFirst(tester);
+    expect(page(0), isTrue);
+    for (final (key, at) in [
+      (LogicalKeyboardKey.pageDown, 1),
+      (LogicalKeyboardKey.arrowRight, 2),
+      (LogicalKeyboardKey.pageUp, 1),
+      (LogicalKeyboardKey.space, 2),
+    ]) {
+      await press(tester, key);
+      expect(page(at), isTrue, reason: '${key.keyLabel} to $at');
+    }
+    expect(find.byKey(const ValueKey('part-note')), findsOneWidget, reason: 'something is missing on the last page');
+    await press(tester, LogicalKeyboardKey.pageDown);
+    expect(model.opened, [march, lake]);
+    expect(page(0), isTrue);
+    expect(papers.first.closed, isTrue);
+    // Back again to where one came from: the last page.
+    await press(tester, LogicalKeyboardKey.pageUp);
+    expect(model.opened, [march, lake, march]);
+    expect(page(2), isTrue);
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(papers.every((one) => one.closed), isTrue);
+    expect(find.byKey(const ValueKey('part-$march')), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('a pedal held down turns one page', (tester) async {
+    await show(tester);
+    await openFirst(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.pageDown);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.pageDown);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.pageDown);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.pageDown);
+    await settle(tester);
+    expect(page(1), isTrue);
+    await leave(tester);
+  });
+
+  testWidgets('tapping at the side and swiping turn, tapping in the middle leaves only the music', (tester) async {
+    await show(tester);
+    await openFirst(tester);
+    await tester.tapAt(const Offset(480, 450));
+    await settle(tester);
+    expect(page(1), isTrue);
+    await tester.tapAt(const Offset(20, 450));
+    await settle(tester);
+    expect(page(0), isTrue);
+    await tester.dragFrom(const Offset(400, 450), const Offset(-250, 0));
+    await settle(tester);
+    expect(page(1), isTrue);
+    await tester.dragFrom(const Offset(250, 300), const Offset(0, 250));
+    await settle(tester);
+    expect(page(1), isTrue, reason: 'up and down turns nothing');
+
+    final number = find.byKey(const ValueKey('page-number'));
+    expect(number, findsOneWidget);
+    await tester.tapAt(const Offset(250, 450));
+    await settle(tester);
+    expect(number, findsNothing);
+    await tester.tapAt(const Offset(250, 450));
+    await settle(tester);
+    expect(number, findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(number, findsNothing, reason: 'it goes by itself');
+    await leave(tester);
+  });
+
+  testWidgets('zoomed in, dragging moves the page instead of turning it', (tester) async {
+    await show(tester);
+    await openFirst(tester);
+    await press(tester, LogicalKeyboardKey.equal);
+    await press(tester, LogicalKeyboardKey.equal);
+    await tester.dragFrom(const Offset(400, 450), const Offset(-250, 0));
+    await settle(tester);
+    expect(page(0), isTrue);
+    await press(tester, LogicalKeyboardKey.digit0);
+    await tester.dragFrom(const Offset(400, 450), const Offset(-250, 0));
+    await settle(tester);
+    expect(page(1), isTrue);
+    await leave(tester);
+  });
+
+  testWidgets('two pages side by side where there is room, or one if somebody wants it so', (tester) async {
+    await show(tester, size: const Size(1200, 850));
+    await openFirst(tester);
+    expect(page(0) && page(1), isTrue);
+    await press(tester, LogicalKeyboardKey.pageDown);
+    expect(page(2), isTrue);
+    await press(tester, LogicalKeyboardKey.home);
+    await tester.tap(find.byKey(const ValueKey('two-pages')));
+    await settle(tester);
+    expect(page(0), isTrue);
+    expect(page(1), isFalse);
+    await leave(tester);
+  });
+
+  testWidgets('says why a part does not open', (tester) async {
+    Score.open = (_) => throw PdfError.unreadable;
+    await show(tester);
+    await openFirst(tester);
+    expect(find.byKey(const ValueKey('part-error')), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('searches in titles and parts', (tester) async {
+    await show(tester);
+    await tester.enterText(find.byKey(const ValueKey('search')), 'tenor');
+    await settle(tester);
+    expect(find.byKey(const ValueKey('part-$hymn')), findsOneWidget);
+    expect(find.byKey(const ValueKey('part-$march')), findsNothing);
+    await leave(tester);
+  });
+}

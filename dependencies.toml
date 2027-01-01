@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# Why the app takes something from outside the falkOSS stack – each direct dependency with its reason. The rule is
+# "Own code first" (`own-code`) in falkoss/starterpack, docs/practices.md; its bin/check-project finds what is missing here
+# and what is no longer used. `OPEN:` begins the reason of what is still to be decided or replaced.
+
+[pub]
+flutter_lints = "the lints Flutter's own project recommends; only for the analysis"
+intl = "Dart's own package for plurals and dates, which Flutter's generated translations call"
+path_provider = "OPEN: where a platform keeps an app's data; kernoid's app kit may bring it"

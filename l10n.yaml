@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+arb-dir: lib/l10n
+template-arb-file: notenwart_en.arb
+output-localization-file: texts.dart
+output-class: Texts
+nullable-getter: false
+# English for whoever speaks none of the three.
+preferred-supported-locales: [en]
