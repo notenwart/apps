@@ -20,27 +20,27 @@ dependencies:
   kernoid_bridge:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_bridge
   kernoid_l10n:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_l10n
   kernoid_native:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_native
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_ui
   path_provider: ^2.1.6
 
@@ -56,32 +56,32 @@ dependency_overrides:
   kernoid_bridge:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_bridge
   kernoid_l10n:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_l10n
   kernoid_native:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_native
   kernoid_sdk:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_sdk
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.13.2
+      ref: v0.13.3
       path: kit/flutter/kernoid_ui
 
 flutter:
