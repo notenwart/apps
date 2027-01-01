@@ -44,7 +44,9 @@ class ProgrammePage extends StatelessWidget {
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 760),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _items(context, t, mine, here)),
+                child: apart(
+                  Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _items(context, t, mine, here)),
+                ),
               ),
             ),
           ],

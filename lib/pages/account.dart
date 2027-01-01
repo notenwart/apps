@@ -89,14 +89,29 @@ class AccountPage extends StatelessWidget {
                         icon: KIcons.sunMoon,
                         child: ValueListenableBuilder<KThemeMode>(
                           valueListenable: Appearance.mode,
-                          builder: (context, mode, _) => KSegmented<KThemeMode>(
-                            options: [
-                              (KThemeMode.system, t.asSystem),
-                              (KThemeMode.light, t.light),
-                              (KThemeMode.dark, t.dark),
+                          builder: (context, mode, _) => Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              // Not the kit's KSegmented: a screen reader does not learn from it what is chosen, and large
+                              // text gets small again in it.
+                              for (final (one, name) in [
+                                (KThemeMode.system, t.asSystem),
+                                (KThemeMode.light, t.light),
+                                (KThemeMode.dark, t.dark),
+                              ])
+                                MergeSemantics(
+                                  child: Semantics(
+                                    selected: one == mode,
+                                    child: KButton(
+                                      key: ValueKey('appearance-${one.name}'),
+                                      label: name,
+                                      tone: one == mode ? KTone.primary : KTone.normal,
+                                      onPressed: () => unawaited(Appearance.set(one)),
+                                    ),
+                                  ),
+                                ),
                             ],
-                            value: mode,
-                            onChanged: (mode) => unawaited(Appearance.set(mode)),
                           ),
                         ),
                       ),

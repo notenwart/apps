@@ -407,6 +407,18 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('a screen reader says which appearance is chosen', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await show(tester);
+      await tester.tap(find.byKey(const ValueKey('account')));
+      await settle(tester);
+      Matcher choice({required bool chosen}) => isSemantics(isButton: true, isSelected: chosen, hasTapAction: true);
+      expect(tester.getSemantics(find.bySemanticsLabel('As the system')), choice(chosen: true));
+      expect(tester.getSemantics(find.bySemanticsLabel('Dark')), choice(chosen: false));
+      await leave(tester);
+      semantics.dispose();
+    });
+
     testWidgets('a screen reader turns pages, and nothing goes away under it', (tester) async {
       final semantics = tester.ensureSemantics();
       addTearDown(tester.platformDispatcher.clearAllTestValues);
