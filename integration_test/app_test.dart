@@ -99,6 +99,13 @@ void main() {
       find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith(start));
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;
 
+  // Somebody may be using the Mac meanwhile: an app that is not in front gets no keys, and Flutter drops those of a test.
+  Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.sendKeyEvent(key);
+  }
+
   // On a phone the keyboard or the edge may cover what is tapped: it has to be within reach by scrolling.
   Future<void> tap(WidgetTester tester, Finder finder) async {
     for (var i = 0; i < 10; i++) {
@@ -173,16 +180,16 @@ void main() {
       await until(tester, () => shows(key('page-0')), 'the first page');
       await picture(tester, '06-player');
       expect(readable(), isFalse, reason: 'what is being looked at is sealed');
-      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await press(tester, LogicalKeyboardKey.pageDown);
       await until(tester, () => shows(keyed('page-')), 'a page after turning');
       await picture(tester, '07-turned');
-      await tester.sendKeyEvent(LogicalKeyboardKey.equal);
-      await tester.sendKeyEvent(LogicalKeyboardKey.equal);
+      await press(tester, LogicalKeyboardKey.equal);
+      await press(tester, LogicalKeyboardKey.equal);
       await tester.pump(const Duration(seconds: 1));
       await picture(tester, '08-zoomed');
       await tester.pump(const Duration(seconds: 5));
       await picture(tester, '09-only-music');
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await press(tester, LogicalKeyboardKey.escape);
       await settle(tester);
       await tap(tester, key('back').last);
       await settle(tester);
@@ -221,7 +228,7 @@ void main() {
       await tap(tester, keyed('part-').first);
       await until(tester, () => shows(key('page-0')), 'a page without a connection');
       await picture(tester, '12-player-offline');
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await press(tester, LogicalKeyboardKey.escape);
       await settle(tester);
 
       // What is written on a part, without a connection, too, and without what the leaders wrote.
@@ -233,7 +240,7 @@ void main() {
       await settle(tester);
       expect(strokes().length, inExclusiveRange(0, all), reason: 'one\'s own stay');
       await picture(tester, '12b-own-markings');
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await press(tester, LogicalKeyboardKey.escape);
       await settle(tester);
 
       // Taken out of the ensemble: the parts go with the next look at the server.

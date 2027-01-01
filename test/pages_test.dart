@@ -180,6 +180,28 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets('keys work with the music alone, and again after another window was in front', (tester) async {
+    await show(tester);
+    await openFirst(tester);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('back')), findsNothing, reason: 'the bars are away');
+    await press(tester, LogicalKeyboardKey.pageDown);
+    expect(page(1), isTrue);
+    // macOS sends no keys to an app that is not in front; Flutter drops those of a test.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    await press(tester, LogicalKeyboardKey.pageDown);
+    expect(page(1), isTrue, reason: 'not in front');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await press(tester, LogicalKeyboardKey.pageDown);
+    expect(page(2), isTrue);
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(find.byKey(const ValueKey('part-$march')), findsOneWidget);
+    await leave(tester);
+  }, variant: TargetPlatformVariant.desktop());
+
   testWidgets('a pedal held down turns one page', (tester) async {
     await show(tester);
     await openFirst(tester);
