@@ -41,10 +41,13 @@ has the sum of each: `shasum -a 256 <package>` on a Mac, `sha256sum` on Linux, `
 
 | For | Package | How to open it |
 |---|---|---|
-| macOS 27, Apple silicon | `…-macos.zip` | Unpack it, move *notenwart* to *Applications* and open it. macOS refuses, as it does not know who made it: allow it once in *System Settings → Privacy & Security → Open Anyway*. |
-| Windows 11, x64 | `…-windows.zip` | Unpack it anywhere and start `notenwart.exe`. SmartScreen warns of an unknown publisher: *More info → Run anyway*. |
-| Linux, x64 or arm64 | `…-linux-x64.tar.gz`, `…-linux-arm64.tar.gz` | Unpack it and start `notenwart` in the folder. It needs GTK 3 and a C library as new as Ubuntu 24.04's. |
-| Android 13, arm64 | `…-android.apk` | Open it and allow your browser to install apps. |
+| macOS 27 or later, Apple silicon | `…-macos.zip` | Unpack the zip, move notenwart to *Applications* and open it. macOS refuses; then go to *System Settings → Privacy & Security* and choose *Open Anyway*. |
+| Windows 11 or later, x64 | `…-windows.zip` | Unpack the whole zip and start `notenwart.exe` in it. Windows warns of an unknown publisher: choose *More info*, then *Run anyway*. |
+| Debian 13, Ubuntu 24.04 or newer, x64 or ARM64 | `…-linux-x64.tar.gz`, `…-linux-arm64.tar.gz` | Unpack the archive and start `notenwart` in it. It needs GTK 3 and a key store such as GNOME Keyring or KWallet, where the login is kept. |
+| Android 13 or later, ARM64 | `…-android.apk` | Open the APK and allow your browser to install apps when Android asks. |
+
+For iPhone and iPad there is no download yet; they install only apps signed by a registered developer. Until then, open your
+notenwart server in Safari, tap *Share* and *Add to Home Screen*.
 
 On macOS, Windows and Linux a newer version replaces the older one; what is kept on the device lies elsewhere and is not touched.
 **OPEN:** not tried yet. macOS may ask whether the new version may use the login in the key store.
