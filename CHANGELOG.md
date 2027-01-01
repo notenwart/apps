@@ -6,6 +6,8 @@
   name, and headings are read on their own. Large text, up to three times its size, fits on every page. Small text stands out
   more from its ground, and the player's buttons are larger.
 - **Privacy:** a page says what the app sends where and keeps on the device, also before signing in.
+- **On Android** the pages of a part are drawn; before, each said that it cannot be shown.
+- The system's clock and signs can be read on Android, and on every system when the app is told to be light or dark.
 - On iOS a start screen with the mark, light and dark. iOS and macOS know the app's three languages, so that one can be chosen for
   this app alone, and are told why it may ask for the local network.
 

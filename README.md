@@ -4,8 +4,9 @@ The **desktop and mobile app** of [notenwart](https://github.com/notenwart/noten
 one's own parts, to play from, also without a connection. Built with Flutter, under the **MIT** licence.
 A [falkOSS](https://falkoss.org) project.
 
-> **Status:** 0.2.1, the first version, for notenwart 0.2. It was tried against a notenwart 0.2.1 on macOS and in the
-> simulators of iPhone and iPad. **OPEN:** Android, Linux, Windows and real phones and tablets have not been tried.
+> **Status:** 0.2.1, the first version, for notenwart 0.2. It was tried against a notenwart 0.2.1 on macOS, in the
+> simulators of iPhone and iPad and in an emulator of Android 16. **OPEN:** Linux, Windows and real phones and tablets have not
+> been tried.
 
 ## What it does
 

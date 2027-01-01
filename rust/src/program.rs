@@ -123,7 +123,7 @@ impl Held {
         let id = self.id();
         let answer = json!({
             "id": id,
-            "address": picture.pixels.as_ptr().expose_provenance(),
+            "address": for_dart(picture.pixels.as_ptr().expose_provenance()),
             "width": picture.width,
             "height": picture.height,
             "incomplete": picture.missing.fonts || picture.missing.images || picture.missing.parts,
@@ -177,6 +177,12 @@ impl Held {
     }
 }
 
+/// An address as Dart counts: its whole numbers have a sign. Android marks what it gives out in the topmost bits; as a number
+/// without a sign that is too large for Dart, which reads it from JSON as a fraction.
+fn for_dart(address: usize) -> i64 {
+    address as i64
+}
+
 impl Program for Notenwart {
     fn call<'a>(&'a self, _account: Option<&'a Kernoid>, method: &'a str, input: Vec<u8>) -> Reply<'a> {
         let (held, method) = (self.0.clone(), method.to_owned());
@@ -190,6 +196,13 @@ impl Program for Notenwart {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_address_of_android_is_a_number_to_dart() {
+        let marked = 0xb400_007a_1234_5678_u64 as usize;
+        assert_eq!(json!(for_dart(marked)).to_string(), "-5476376622591093128");
+        assert_eq!(for_dart(marked) as usize, marked);
+    }
 
     async fn ask(program: &Notenwart, method: &str, input: Value) -> Result<Value, String> {
         let answer = program.call(None, method, serde_json::to_vec(&input).unwrap()).await?;

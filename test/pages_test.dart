@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kernoid_bridge/kernoid_bridge.dart' show PdfError;
+import 'package:kernoid_shell/app/appearance.dart';
 import 'package:kernoid_shell/kernoid_shell.dart' show KeyStore;
+import 'package:kernoid_ui/ui.dart' show KThemeMode;
 import 'package:notenwart/api/api.g.dart';
 import 'package:notenwart/api/transport.dart';
 import 'package:notenwart/app/app.dart';
@@ -301,6 +303,25 @@ void main() {
     await openFirst(tester);
     expect(find.byKey(const ValueKey('part-error')), findsOneWidget);
     expect(again.opened, hasLength(2));
+    await leave(tester);
+  });
+
+  testWidgets("the system's clock stands out from the page, whatever appearance is chosen", (tester) async {
+    addTearDown(() => Appearance.mode.value = KThemeMode.system);
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await show(tester);
+    Future<void> expectSigns(KThemeMode mode, Brightness system, Brightness signs) async {
+      tester.platformDispatcher.platformBrightnessTestValue = system;
+      Appearance.mode.value = mode;
+      await settle(tester);
+      expect(SystemChrome.latestStyle?.statusBarIconBrightness, signs, reason: '$mode on a $system system');
+      expect(SystemChrome.latestStyle?.statusBarBrightness, isNot(signs));
+    }
+
+    await expectSigns(KThemeMode.system, Brightness.light, Brightness.dark);
+    await expectSigns(KThemeMode.system, Brightness.dark, Brightness.light);
+    await expectSigns(KThemeMode.light, Brightness.dark, Brightness.dark);
+    await expectSigns(KThemeMode.dark, Brightness.light, Brightness.light);
     await leave(tester);
   });
 

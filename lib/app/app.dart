@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import 'dart:async';
 
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:kernoid_l10n/l10n/app_localizations.dart';
 import 'package:kernoid_shell/app/appearance.dart';
@@ -61,22 +62,42 @@ class _NotenwartAppState extends State<NotenwartApp> {
     key: NotenwartApp.screen,
     child: ValueListenableBuilder<KThemeMode>(
       valueListenable: Appearance.mode,
-      builder: (context, mode, _) => KApp(
-        onGenerateTitle: (context) => Texts.of(context).appTitle,
-        mode: mode,
-        brand: notenwartBrand,
-        localizationsDelegates: const [Texts.delegate, _KitTexts(), GlobalWidgetsLocalizations.delegate],
-        supportedLocales: Texts.supportedLocales,
-        home: ListenableBuilder(
-          key: _home,
-          listenable: _model,
-          builder: (context, _) {
-            if (_model.starting) return const KScaffold(body: KLoading());
-            return _model.login == null ? SignInPage(model: _model) : MusicPage(model: _model);
-          },
+      builder: (context, mode, _) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: _systemBars(context, mode),
+        child: KApp(
+          onGenerateTitle: (context) => Texts.of(context).appTitle,
+          mode: mode,
+          brand: notenwartBrand,
+          localizationsDelegates: const [Texts.delegate, _KitTexts(), GlobalWidgetsLocalizations.delegate],
+          supportedLocales: Texts.supportedLocales,
+          home: ListenableBuilder(
+            key: _home,
+            listenable: _model,
+            builder: (context, _) {
+              if (_model.starting) return const KScaffold(body: KLoading());
+              return _model.login == null ? SignInPage(model: _model) : MusicPage(model: _model);
+            },
+          ),
         ),
       ),
     ),
+  );
+}
+
+/// The clock and the signs of the system at the edges of the screen: dark on the light appearance, light on the dark one. Android
+/// draws them light otherwise, and neither system knows when this app is told to look other than the system does.
+SystemUiOverlayStyle _systemBars(BuildContext context, KThemeMode mode) {
+  final dark = switch (mode) {
+    KThemeMode.light => false,
+    KThemeMode.dark => true,
+    KThemeMode.system => MediaQuery.platformBrightnessOf(context) == Brightness.dark,
+  };
+  final signs = dark ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarIconBrightness: signs,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    systemNavigationBarIconBrightness: signs,
   );
 }
 
