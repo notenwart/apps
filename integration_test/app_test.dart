@@ -74,6 +74,8 @@ void main() {
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 40));
     }
+    // A player that was closed meanwhile has let go of it.
+    await PlayingScreen.stayOn(true);
   }
 
   Future<void> picture(WidgetTester tester, String name) async {
