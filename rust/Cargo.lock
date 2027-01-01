@@ -2381,6 +2381,8 @@ dependencies = [
  "kernoid-codec",
  "kernoid-crypt",
  "kernoid_bridge",
+ "libc",
+ "rusqlite",
  "serde",
  "serde_json",
  "tokio",

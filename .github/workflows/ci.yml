@@ -74,6 +74,11 @@ jobs:
       - run: flutter test
       - run: flutter build macos --debug
       - run: flutter build ios --simulator --debug
+      - name: No call in the library for which Apple has no reason (rust/src/apple.rs)
+        run: |
+          library=build/ios/iphonesimulator/Runner.app/Frameworks/notenwart_bridge.framework/notenwart_bridge
+          nm -u "$library" > "$RUNNER_TEMP/calls"
+          ! grep -E '_f?statv?fs|attrlist' "$RUNNER_TEMP/calls"
 
   desktop:
     strategy:
@@ -125,12 +130,16 @@ jobs:
       - run: flutter build apk --debug --target-platform android-arm64
       # Started by hand, the app as it would be released, to be tried on a device. Signed with the runner's throwaway key.
       - if: github.event_name == 'workflow_dispatch'
-        run: flutter build apk --release --target-platform android-arm64
+        run: |
+          flutter build apk --release --target-platform android-arm64
+          flutter build appbundle --release --target-platform android-arm64
       - if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: notenwart-android-arm64-test
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 7
 

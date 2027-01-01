@@ -68,6 +68,8 @@ The rules every falkOSS project follows are in
   button without a name beside each of the kit's. `apart` around every `KSection`, or its heading is read as part of a button.
 - **Apple's privacy manifest** (`PrivacyInfo.xcprivacy`) and the page *Privacy* (`lib/pages/privacy.dart`) say what the app does:
   change them with it. **OPEN:** the link to a privacy policy, which app stores ask for in the app, too.
+- **SQLite without `statfs`:** Apple has no reason for what SQLite asks it. `rust/.cargo/config.toml` builds SQLite without the one
+  call and gives it `rust/src/apple.rs` for the other; CI looks for both in the library. Goes when kernoid does it itself.
 - macOS slows down an app whose window is covered; the integration test holds `PlayingScreen.stayOn` against that.
 
 ## Checks

@@ -3,8 +3,16 @@
 # years. None is needed – the NDK's `llvm-ar` writes the index of an archive itself. What the environment says goes before this.
 [env]
 RANLIB_aarch64_linux_android = "true"
+# Apple wants a reason for statfs and fstatfs, and has none for what SQLite asks them: which file system a file is on. The
+# first goes with SQLite's locking for network drives; the second becomes our own function (src/apple.rs). Only Apple's
+# systems have either in SQLite.
+LIBSQLITE3_FLAGS = "-DSQLITE_ENABLE_LOCKING_STYLE=0 -Dfstatfs=notenwart_fstatfs"
 
 # kernoid's bridge is a library for Dart, too, and is linked on its way into ours. The hook tells the linker which Android
 # only for ours; without it clang finds none of the system's libraries. The version is `minSdk` in android/app/build.gradle.kts.
 [target.aarch64-linux-android]
 rustflags = ["-Clink-arg=--target=aarch64-linux-android33"]
+
+# kernoid's own library, linked on the way, lacks the function that only ours has.
+[target.'cfg(target_vendor = "apple")']
+rustflags = ["-Clink-arg=-Wl,-U,_notenwart_fstatfs"]

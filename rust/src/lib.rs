@@ -3,6 +3,8 @@
 //! generated API is the one Dart calls – and notenwart's part is the program `notenwart` in it, registered when the library
 //! loads ([`kernoid_programs`]).
 
+#[cfg(target_vendor = "apple")]
+mod apple;
 mod program;
 mod sealed;
 

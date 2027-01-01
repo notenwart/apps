@@ -4,6 +4,8 @@
 # and what is no longer used. `OPEN:` begins the reason of what is still to be decided or replaced.
 
 [cargo]
+libc = "the types of the system's C library, for the one function SQLite calls of ours on Apple's systems"
+rusqlite = "only for a test: the SQLite that comes with kernoid's bridge"
 serde = "what the ecosystem has agreed on for serialisation"
 serde_json = "JSON for serde: how Dart and the sealed shelf speak"
 tokio = "the asynchronous runtime the ecosystem has agreed on; kernoid's bridge runs on it"

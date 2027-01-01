@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- SPDX-License-Identifier: MIT
      What the app says about privacy. It sends data to the server its user names, and to nobody else. C617.1: the native library (notenwart_bridge) looks at
-     the times and sizes of files in the app's own folder. OPEN: the library's SQLite, which this app does not use, also names
-     statfs (disk space); none of Apple's reasons says what it does there. -->
+     the times and sizes of files in the app's own folder. SQLite in it is built without
+     statfs and fstatfs, for which no reason of Apple's would be true (rust/src/apple.rs). -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
