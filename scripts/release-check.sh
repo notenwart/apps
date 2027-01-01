@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Whether the checkout can be released as a version: `scripts/release-check.sh 0.2.1`. Says everything that is wrong,
+# Whether the checkout can be released as a version: `scripts/release-check.sh 0.2.2`. Says everything that is wrong,
 # changes nothing. The job `candidate` of .github/workflows/release.yml runs it before anybody is asked to approve.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=${1:-}
 if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-  echo "usage: scripts/release-check.sh <version>, e.g. 0.2.1" >&2
+  echo "usage: scripts/release-check.sh <version>, e.g. 0.2.2" >&2
   exit 2
 fi
 

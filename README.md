@@ -4,9 +4,10 @@ The **desktop and mobile app** of [notenwart](https://github.com/notenwart/noten
 one's own parts, to play from, also without a connection. Built with Flutter, under the **MIT** licence.
 A [falkOSS](https://falkoss.org) project.
 
-> **Status:** 0.2.1, the first version, for notenwart 0.2. It was tried against a notenwart 0.2.1 on macOS, in the
-> simulators of iPhone and iPad and in an emulator of Android 16. **OPEN:** Linux, Windows and real phones and tablets have not
-> been tried.
+> **Status: preview.** Every [release](https://github.com/notenwart/apps/releases) has packages for macOS, Windows, Linux and
+> Android. They are **not signed by a developer account**: [Installing it](#installing-it) says what that means. For iPhone and
+> iPad there is nothing to install yet, as they take signed apps only. Tried on macOS, in the simulators of iPhone and iPad and
+> in an emulator of Android 16. **OPEN:** Linux, Windows and real phones and tablets have not been tried.
 
 ## What it does
 
@@ -32,6 +33,25 @@ It does not manage or upload music, and does not write on parts. For those there
 | Esc | leaves full screen, then the part |
 
 On Linux and Windows the app has no full screen of its own yet and does not keep the screen on (**OPEN**).
+
+## Installing it
+
+The packages of a [release](https://github.com/notenwart/apps/releases), `<version>` being its number. `SHA256SUMS` beside them
+has the sum of each: `shasum -a 256 <package>` on a Mac, `sha256sum` on Linux, `certutil -hashfile <package> SHA256` on Windows.
+
+| For | Package | How to open it |
+|---|---|---|
+| macOS 27, Apple silicon | `…-macos.zip` | Unpack it, move *notenwart* to *Applications* and open it. macOS refuses, as it does not know who made it: allow it once in *System Settings → Privacy & Security → Open Anyway*. |
+| Windows 11, x64 | `…-windows.zip` | Unpack it anywhere and start `notenwart.exe`. SmartScreen warns of an unknown publisher: *More info → Run anyway*. |
+| Linux, x64 or arm64 | `…-linux-x64.tar.gz`, `…-linux-arm64.tar.gz` | Unpack it and start `notenwart` in the folder. It needs GTK 3 and a C library as new as Ubuntu 24.04's. |
+| Android 13, arm64 | `…-android.apk` | Open it and allow your browser to install apps. |
+
+On macOS, Windows and Linux a newer version replaces the older one; what is kept on the device lies elsewhere and is not touched.
+**OPEN:** not tried yet. macOS may ask whether the new version may use the login in the key store.
+
+**On Android an update means removing the app first.** Until there is a key for releases, each one is signed with a key that is
+thrown away, and Android does not install one over the other. **With the app go the parts kept on the device**: afterwards you
+sign in and choose again which ensembles to keep. On the server nothing changes.
 
 ## Signing in
 
@@ -84,7 +104,7 @@ The design system, the shared texts, the key store and the drawing of PDFs (hayr
 ## Versions
 
 The apps share notenwart's version numbers: apps 0.2.x belong to notenwart 0.2.x. What changed is in
-[CHANGELOG.md](CHANGELOG.md). **OPEN:** the packages are not signed by a publisher, and there are none for phones and tablets.
+[CHANGELOG.md](CHANGELOG.md). **OPEN:** a developer account for macOS and iOS, a key for Android and a certificate for Windows.
 
 ## Contributing
 

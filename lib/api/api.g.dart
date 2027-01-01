@@ -4,7 +4,7 @@
 import 'transport.dart';
 
 /// The version of notenwart whose API this is.
-const apiVersion = '0.2.1';
+const apiVersion = '0.2.2';
 
 /// The operations of the API the app uses, each a call through the transport.
 class NotenwartApi {

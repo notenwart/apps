@@ -1,7 +1,7 @@
 // The key store of Android's (KeyStorePlugin.java); the Rust library is built by hook/build.dart.
 
 group 'app.notenwart.notenwart_bridge'
-version '0.2.1'
+version '0.2.2'
 
 buildscript {
     repositories {

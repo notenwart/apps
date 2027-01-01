@@ -23,7 +23,8 @@ cd "$work/app"
 export PUB_CACHE="$work/pub"
 export CARGO_HOME="$work/cargo"
 unset RUSTFLAGS
-export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/home"
+# It replaces the flags in rust/.cargo/config.toml, so the one for Apple's systems is here again; 0x1f is between two flags.
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/home"$'\x1f'"-Clink-arg=-Wl,-U,_notenwart_fstatfs"
 unset CFLAGS CXXFLAGS
 flutter=${FLUTTER:-flutter}
 "$flutter" pub get --enforce-lockfile

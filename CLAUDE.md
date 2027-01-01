@@ -92,8 +92,8 @@ part of CI; run it before a release.
 1. In one commit: the version in `pubspec.yaml`, `lib/app/version.dart`, `rust/` and `rust_builder/`, and the changelog's
    `[Unreleased]` renamed to `[X.Y.Z] – YYYY-MM-DD`. The first two places are notenwart's. `scripts/release-check.sh X.Y.Z` says what is missing.
 2. Push it to main and let CI pass; then tag it `vX.Y.Z` and push the tag.
-3. `.github/workflows/release.yml` builds for macOS, Windows and Linux, waits once for a maintainer's approval, and makes the
-   release on GitHub.
+3. `.github/workflows/release.yml` builds for macOS, Windows, Linux and Android, waits once for a maintainer's approval, and makes
+   the release on GitHub, with `apps.json` for the downloads on notenwart's website (`scripts/apps-json.sh`, kernoid's form).
 
-Before the first tag the environment `release` needs a reviewer. **OPEN:** signing for macOS and Windows, packages for phones
-and tablets; the release workflow has not run yet.
+Before the first tag the environment `release` needs a reviewer. **OPEN:** signing for macOS, Windows and Android (the APK has the
+runner's throwaway debug key, so an update needs the app removed first), iOS; the release workflow has not run yet.

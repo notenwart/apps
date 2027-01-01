@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.2.2] – 2027-01-01
+
+The first version with packages to download: for macOS, Windows, Linux and Android. It belongs to notenwart 0.2.x and was tried
+against notenwart 0.2.2. What the app does is in the
+[README](https://github.com/notenwart/apps#what-it-does).
+
 - **For everybody:** a screen reader turns the pages of a part, and the buttons no longer go away under it; each button has one
   name, and headings are read on their own. Large text, up to three times its size, fits on every page. Small text stands out
   more from its ground, and the player's buttons are larger.

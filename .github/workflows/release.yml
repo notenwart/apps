@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 # A release, from a tag `vX.Y.Z` on a commit of main. The checks do not run again: `candidate` waits for main's run of
-# ci.yml on the commit and checks version and changelog (scripts/release-check.sh). `build` builds the desktop app for
-# macOS, Windows and Linux and packs it with the licences. Then `approve` waits for a maintainer – the environment
-# `release`, the only one with reviewers –, and `announce` makes the release on GitHub from the changelog, with every
-# package and their SHA-256 sums; before 1.0 a pre-release. Until then nothing carries the version in public: the packages
-# are artifacts of the run. The macOS app is not signed with a Developer ID, and there are no packages for phones
-# yet (README.md, Releases). Flutter as in ci.yml. Actions are
-# pinned by commit, with the version as a comment.
+# ci.yml on the commit and checks version and changelog (scripts/release-check.sh). `build` builds the app for macOS, Windows,
+# Linux and Android and packs it with the licences. Then `approve` waits for a maintainer – the environment `release`, the
+# only one with reviewers –, and `announce` makes the release on GitHub from the changelog, with every package, their SHA-256
+# sums and `apps.json`, from which notenwart's website shows the downloads; before 1.0 a pre-release. Until then nothing
+# carries the version in public: the packages are artifacts of the run. None is signed by a developer account: macOS ad hoc,
+# Android with the runner's throwaway debug key, so that an update needs the app removed first. iOS takes signed apps only
+# and is left out (README.md, Installing it). Flutter as in ci.yml. Actions are pinned by commit, with the version as a comment.
 name: Release
 
 on:
@@ -81,13 +81,15 @@ jobs:
         include:
           - platform: macos
             runner: macos
-          - platform: windows-x86_64
+          - platform: windows
             runner: windows-latest
           # Not the newest Ubuntu: a program needs the C library it was built with, or a newer one.
-          - platform: linux-x86_64
+          - platform: linux-x64
             runner: ubuntu-24.04
           - platform: linux-arm64
             runner: ubuntu-24.04-arm
+          - platform: android
+            runner: ubuntu-latest
     runs-on: ${{ matrix.runner == 'macos' && fromJSON(needs.mac.outputs.runner) || matrix.runner }}
     timeout-minutes: 90
     defaults:
@@ -95,6 +97,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Room on the disk – tools of the runner the build does not use
+        if: matrix.platform == 'android'
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/.ghcup "$AGENT_TOOLSDIRECTORY/CodeQL"
       - name: Flutter
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
@@ -105,7 +110,7 @@ jobs:
       - if: runner.os == 'macOS'
         uses: falkoss/starterpack/.github/actions/rustup@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
       - name: Libraries for Linux – GTK
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.platform != 'android'
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
       - name: Build and pack, with the licences
         env:
@@ -116,10 +121,15 @@ jobs:
           if [ "$PLATFORM" = macos ]; then scripts/release-macos.sh "dist/$name.zip"; exit; fi
           "$FLUTTER" pub get --enforce-lockfile
           scripts/rust-toolchain.sh
+          if [ "$PLATFORM" = android ]; then
+            # The licences are in the app: Account and settings.
+            "$FLUTTER" build apk --release --target-platform android-arm64
+            cp build/app/outputs/flutter-apk/app-release.apk "dist/$name.apk"; exit
+          fi
           mkdir "$name"
           cp -R LICENSE LICENSES README.md CHANGELOG.md "$name/"
           case "$PLATFORM" in
-            windows-*)
+            windows)
               # What the kit builds from C is configured by perl; Git Bash's own comes first otherwise, and lacks modules.
               PATH="/c/Strawberry/perl/bin:$PATH" "$FLUTTER" build windows --release
               cp -R build/windows/x64/runner/Release/. "$name/"
@@ -165,11 +175,9 @@ jobs:
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then echo "$GITHUB_REF_NAME is there already"; exit 0; fi
           version="${GITHUB_REF_NAME#v}"
-          scripts/release-notes.sh "$version" > notes.md
-          cd dist
-          packages=(notenwart-app-"$version"-*)
-          test "${#packages[@]}" -eq 4 || { echo "::error::4 packages expected:"; ls; exit 1; }
-          sha256sum "${packages[@]}" > SHA256SUMS
+          { scripts/release-notes.sh "$version"; echo; cat .github/release-notes-footer.md; } > notes.md
+          scripts/apps-json.sh "$version" dist
+          cat dist/apps.json
           before=(); case "$version" in 0.*|*-*) before=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag "${before[@]}" \
-            --title "notenwart apps $version" --notes-file ../notes.md "${packages[@]}" SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag "${before[@]}" --title "notenwart apps $version" \
+            --notes-file notes.md dist/*

@@ -2,7 +2,7 @@
 name: notenwart
 description: "The desktop and mobile app of notenwart: one's own parts, to play from, also without a connection."
 publish_to: 'none'
-version: 0.2.1+1
+version: 0.2.2+2
 
 environment:
   sdk: ^3.14.0
