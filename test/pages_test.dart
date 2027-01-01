@@ -407,6 +407,45 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('a programme is read line by line, and plays from any piece', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final model = await show(tester);
+      final music = someMusic();
+      music.first['programmes'] = [
+        {
+          'id': 'p',
+          'ensemble': band,
+          'name': 'Spring concert',
+          'date': '2999-03-17',
+          'start_time': '19:30:00',
+          'venue': 'Town hall',
+          'notes': null,
+          'items': [
+            {
+              'work': {'id': lake, 'title': 'Abendlied'},
+            },
+            {'label': 'Interval'},
+            {
+              'work': {'id': march, 'title': 'Marsch'},
+            },
+          ],
+        },
+      ];
+      model
+        ..music = read(music)
+        ..notifyListeners();
+      await settle(tester);
+      await tester.ensureVisible(find.byKey(const ValueKey('programme-p')));
+      await tester.tap(find.byKey(const ValueKey('programme-p')));
+      await settle(tester);
+      expect(find.bySemanticsLabel('Interval'), findsOne, reason: 'the break is not part of a piece');
+      await tester.tap(find.byKey(const ValueKey('item-2-$march')));
+      await settle(tester);
+      expect(model.opened, [march]);
+      await leave(tester);
+      semantics.dispose();
+    });
+
     testWidgets('a screen reader says which appearance is chosen', (tester) async {
       final semantics = tester.ensureSemantics();
       await show(tester);
@@ -415,6 +454,7 @@ void main() {
       Matcher choice({required bool chosen}) => isSemantics(isButton: true, isSelected: chosen, hasTapAction: true);
       expect(tester.getSemantics(find.bySemanticsLabel('As the system')), choice(chosen: true));
       expect(tester.getSemantics(find.bySemanticsLabel('Dark')), choice(chosen: false));
+      expect(find.bySemanticsLabel('Show licences'), findsOne, reason: 'its heading is not part of its name');
       await leave(tester);
       semantics.dispose();
     });

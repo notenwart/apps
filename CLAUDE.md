@@ -92,4 +92,4 @@ part of CI; run it before a release.
    release on GitHub.
 
 Before the first tag the environment `release` needs a reviewer. **OPEN:** signing for macOS and Windows, packages for phones
-and tablets; neither workflow has run yet.
+and tablets; the release workflow has not run yet.

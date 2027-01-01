@@ -132,7 +132,7 @@ class AccountPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const LicensesSection(),
+                    apart(const LicensesSection()),
                     Text('notenwart · ${t.version(appVersion)}', style: KText.small(k)),
                   ],
                 ),
