@@ -1,0 +1,30 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "comment": "Why the app asks for the local network",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To reach your notenwart server if it is in your own network, at home or at the music school."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um den eigenen notenwart-Server zu erreichen, wenn er im eigenen Netz steht, zu Hause oder in der Musikschule."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby połączyć się z własnym serwerem notenwart, jeśli znajduje się w sieci lokalnej, w domu lub w szkole muzycznej."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

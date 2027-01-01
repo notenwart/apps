@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- On iOS a start screen with the mark, light and dark. iOS and macOS know the app's three languages, so that one can be chosen for
+  this app alone, and are told why it may ask for the local network.
+
 ## [0.2.1] – 2026-12-31
 
 The first version, for notenwart 0.2.1 and with its number: apps 0.2.x belong to notenwart 0.2.x.

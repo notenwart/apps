@@ -12,7 +12,8 @@ SPDX-License-Identifier = "MIT"
 # The logo and the app icons: made from notenwart/brand's png/ and web/ by changing their size alone, and under its licence.
 [[annotations]]
 path = ["assets/brand/**", "macos/Runner/Assets.xcassets/AppIcon.appiconset/*.png",
-  "ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png", "android/app/src/main/res/mipmap-*/ic_launcher.png",
+  "ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png", "ios/Runner/Assets.xcassets/LaunchImage.imageset/*.png",
+  "android/app/src/main/res/mipmap-*/ic_launcher.png",
   "windows/runner/resources/app_icon.ico"]
 precedence = "override"
 SPDX-FileCopyrightText = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G."
