@@ -10,6 +10,7 @@ import '../app/pieces.dart';
 import '../app/words.dart';
 import '../l10n/texts.dart';
 import 'account.dart';
+import 'bar.dart';
 import 'notice.dart';
 import 'part_row.dart';
 import 'player.dart';
@@ -49,32 +50,25 @@ class _MusicPageState extends State<MusicPage> {
   Widget build(BuildContext context) {
     final t = Texts.of(context);
     return KScaffold(
-      topBar: KTopBar(
-        titleWidget: Row(
+      topBar: PageBar(
+        content: Row(
           children: [
             const BrandMarkSmall(),
             const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                _model.library ?? t.appTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: KText.heading(context.k),
-              ),
-            ),
+            Expanded(child: BarTitle(_model.library ?? t.appTitle)),
           ],
         ),
         actions: [
-          KIconButton(
+          IconAction(
             key: const ValueKey('refresh'),
             icon: KIcons.refreshCw,
-            tooltip: t.refresh,
+            name: t.refresh,
             onPressed: () => unawaited(_model.refresh()),
           ),
-          KIconButton(
+          IconAction(
             key: const ValueKey('account'),
             icon: KIcons.circleUser,
-            tooltip: t.account,
+            name: t.account,
             onPressed: () => _push((_) => AccountPage(model: _model)),
           ),
         ],
@@ -173,53 +167,55 @@ class _MusicPageState extends State<MusicPage> {
         if (!isOver(one, today)) one,
     ];
     final none = !mine.works.any((work) => work.parts.isNotEmpty);
-    return KSection(
-      title: [?mine.ensemble.symbol, mine.ensemble.name].join(' '),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!searching) ...[
-            KToggleRow(
-              key: ValueKey('keep-$id'),
-              title: Text(t.keepHere),
-              subtitle: Text(t.keepHereHint),
-              value: _model.kept.contains(id),
-              onChanged: (keep) => unawaited(_model.keep(mine, keep)),
-            ),
-            if (mine.programmes.isNotEmpty) KOverline(t.programmes),
-            for (final programme in coming) _programme(context, id, programme),
-            if (over.isNotEmpty)
-              if (_earlier.contains(id))
-                for (final programme in over) _programme(context, id, programme)
-              else
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: KButton(
-                      label: t.earlier(over.length),
-                      tone: KTone.quiet,
-                      onPressed: () => setState(() => _earlier.add(id)),
+    return apart(
+      KSection(
+        title: [?mine.ensemble.symbol, mine.ensemble.name].join(' '),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!searching) ...[
+              KToggleRow(
+                key: ValueKey('keep-$id'),
+                title: Text(t.keepHere),
+                subtitle: Text(t.keepHereHint),
+                value: _model.kept.contains(id),
+                onChanged: (keep) => unawaited(_model.keep(mine, keep)),
+              ),
+              if (mine.programmes.isNotEmpty) KOverline(t.programmes),
+              for (final programme in coming) _programme(context, id, programme),
+              if (over.isNotEmpty)
+                if (_earlier.contains(id))
+                  for (final programme in over) _programme(context, id, programme)
+                else
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: KButton(
+                        label: t.earlier(over.length),
+                        tone: KTone.quiet,
+                        onPressed: () => setState(() => _earlier.add(id)),
+                      ),
                     ),
                   ),
-                ),
-            KOverline(t.works),
-          ],
-          if (none)
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Text(t.noParts, style: KText.small(context.k)),
-            ),
-          for (final (i, work) in works)
-            for (final part in work.parts)
-              PartRow(
-                key: ValueKey('part-${part.id}'),
-                model: _model,
-                work: work,
-                part: part,
-                onTap: () => _play(mine.works, i, part),
+              KOverline(t.works),
+            ],
+            if (none)
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: Text(t.noParts, style: KText.small(context.k)),
               ),
-        ],
+            for (final (i, work) in works)
+              for (final part in work.parts)
+                PartRow(
+                  key: ValueKey('part-${part.id}'),
+                  model: _model,
+                  work: work,
+                  part: part,
+                  onTap: () => _play(mine.works, i, part),
+                ),
+          ],
+        ),
       ),
     );
   }
@@ -231,8 +227,8 @@ class _MusicPageState extends State<MusicPage> {
       child: KListRow(
         key: ValueKey('programme-${programme.id}'),
         leading: Icon(KIcons.calendar, color: context.k.accentSmall),
-        title: Text(programme.name),
-        subtitle: text.isEmpty ? null : Text(text),
+        title: Text(programme.name, maxLines: largeText(context) ? 4 : null),
+        subtitle: text.isEmpty ? null : Text(text, maxLines: largeText(context) ? 6 : null),
         trailing: const Icon(KIcons.chevronRight),
         divider: true,
         onTap: () => _push((_) => ProgrammePage(model: _model, ensemble: ensemble, programme: programme.id)),

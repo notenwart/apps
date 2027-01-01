@@ -81,5 +81,14 @@
   "light": "Jasny",
   "dark": "Ciemny",
   "about": "O aplikacji",
-  "version": "Wersja {version}"
+  "version": "Wersja {version}",
+  "privacy": "Prywatność",
+  "privacyNetwork": "Z czym łączy się aplikacja",
+  "privacyNetworkText": "Tylko z serwerem notenwart podanym przy logowaniu. Nikt inny niczego nie otrzymuje: ani danych o użytkowaniu, ani raportów o awariach. Nie ma też reklam.",
+  "privacyDevice": "Co jest na tym urządzeniu",
+  "privacyDeviceText": "W systemowym magazynie kluczy są: serwer, imię i nazwisko, adres e-mail i sesja, ale nigdy hasło. Lista własnych nut jest przechowywana w postaci zaszyfrowanej, podobnie jak głosy wraz z naniesionymi uwagami, jeśli mają pozostać na urządzeniu. Aplikacja pamięta też wybór zespołów i wygląd.",
+  "privacyEnd": "Kiedy to znika",
+  "privacyEndText": "Wylogowanie usuwa z urządzenia wszystko, co należy do konta. Gdy sesja skończy się sama, znikają nuty; serwer, imię i nazwisko, adres e-mail i wybór zespołów pozostają do następnego logowania.",
+  "privacyServer": "Co wie serwer",
+  "privacyServerText": "Zna konto i widzi, które głosy aplikacja pobiera i kiedy. Odpowiada za to osoba lub instytucja prowadząca serwer; ona też może powiedzieć, co serwer przechowuje."
 }

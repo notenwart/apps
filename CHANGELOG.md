@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **For everybody:** a screen reader turns the pages of a part, and the buttons no longer go away under it; each button has one
+  name, and headings are read on their own. Large text, up to three times its size, fits on every page. Small text stands out
+  more from its ground, and the player's buttons are larger.
+- **Privacy:** a page says what the app sends where and keeps on the device, also before signing in.
 - On iOS a start screen with the mark, light and dark. iOS and macOS know the app's three languages, so that one can be chosen for
   this app alone, and are told why it may ask for the local network.
 

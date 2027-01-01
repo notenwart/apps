@@ -283,4 +283,35 @@ class TextsEn extends Texts {
   String version(String version) {
     return 'Version $version';
   }
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyNetwork => 'What the app connects to';
+
+  @override
+  String get privacyNetworkText =>
+      'Only the notenwart server that was entered when signing in. Nobody else receives anything: no usage data, no crash reports, and there is no advertising.';
+
+  @override
+  String get privacyDevice => 'What is on this device';
+
+  @override
+  String get privacyDeviceText =>
+      'The system’s key store holds the server, the name, the email address and the session, but never the password. The list of one’s own music is kept encrypted, and so are the parts and what is written on them, if they are to stay on this device. Which ensembles were chosen and how the app looks are kept, too.';
+
+  @override
+  String get privacyEnd => 'When it goes';
+
+  @override
+  String get privacyEndText =>
+      'Signing out removes everything of the account from this device. When a session ends by itself, the music goes; the server, the name, the email address and the choice of ensembles stay for the next sign-in.';
+
+  @override
+  String get privacyServer => 'What the server knows';
+
+  @override
+  String get privacyServerText =>
+      'It knows the account and sees which parts the app fetches, and when. Whoever runs the server is responsible for that and can say what it stores.';
 }

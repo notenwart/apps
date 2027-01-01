@@ -584,6 +584,60 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Version {version}'**
   String version(String version);
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @privacyNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app connects to'**
+  String get privacyNetwork;
+
+  /// No description provided for @privacyNetworkText.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the notenwart server that was entered when signing in. Nobody else receives anything: no usage data, no crash reports, and there is no advertising.'**
+  String get privacyNetworkText;
+
+  /// No description provided for @privacyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'What is on this device'**
+  String get privacyDevice;
+
+  /// No description provided for @privacyDeviceText.
+  ///
+  /// In en, this message translates to:
+  /// **'The system’s key store holds the server, the name, the email address and the session, but never the password. The list of one’s own music is kept encrypted, and so are the parts and what is written on them, if they are to stay on this device. Which ensembles were chosen and how the app looks are kept, too.'**
+  String get privacyDeviceText;
+
+  /// No description provided for @privacyEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'When it goes'**
+  String get privacyEnd;
+
+  /// No description provided for @privacyEndText.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out removes everything of the account from this device. When a session ends by itself, the music goes; the server, the name, the email address and the choice of ensembles stay for the next sign-in.'**
+  String get privacyEndText;
+
+  /// No description provided for @privacyServer.
+  ///
+  /// In en, this message translates to:
+  /// **'What the server knows'**
+  String get privacyServer;
+
+  /// No description provided for @privacyServerText.
+  ///
+  /// In en, this message translates to:
+  /// **'It knows the account and sees which parts the app fetches, and when. Whoever runs the server is responsible for that and can say what it stores.'**
+  String get privacyServerText;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

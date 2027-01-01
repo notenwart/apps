@@ -81,5 +81,14 @@
   "light": "Hell",
   "dark": "Dunkel",
   "about": "Über diese App",
-  "version": "Version {version}"
+  "version": "Version {version}",
+  "privacy": "Datenschutz",
+  "privacyNetwork": "Womit sich die App verbindet",
+  "privacyNetworkText": "Nur mit dem notenwart-Server, der beim Anmelden eingegeben wurde. Sonst bekommt niemand etwas: keine Nutzungsdaten, keine Absturzberichte, und es gibt keine Werbung.",
+  "privacyDevice": "Was auf diesem Gerät liegt",
+  "privacyDeviceText": "Im Schlüsselbund des Systems stehen Server, Name, E-Mail-Adresse und die Sitzung, aber nie das Passwort. Die Liste der eigenen Noten liegt verschlüsselt auf dem Gerät, ebenso die Stimmen samt Eintragungen, wenn sie hier bleiben sollen. Auch die Auswahl der Ensembles und die Darstellung merkt sich die App.",
+  "privacyEnd": "Wann es verschwindet",
+  "privacyEndText": "Abmelden entfernt alles von diesem Konto vom Gerät. Endet eine Sitzung von selbst, verschwinden die Noten; Server, Name, E-Mail-Adresse und die Auswahl der Ensembles bleiben für die nächste Anmeldung.",
+  "privacyServer": "Was der Server weiß",
+  "privacyServerText": "Er kennt das Konto und sieht, welche Stimmen die App wann holt. Dafür ist verantwortlich, wer den Server betreibt. Dort gibt es auch Auskunft, was er speichert."
 }

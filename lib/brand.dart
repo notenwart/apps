@@ -3,7 +3,8 @@ import 'package:kernoid_ui/ui.dart';
 
 /// notenwart's look, with the colours of notenwart/brand: navy on paper, or paper on navy, and brass as the accent.
 ///
-/// Brass on paper is too light for small text: there text and icons in the accent take a darker one.
+/// Brass on paper is too light for small text: there text and icons in the accent take a darker one. Every
+/// colour for text has 4.5 to 1 on every ground it is used on (test/brand_test.dart).
 final notenwartBrand = KBrand(
   title: (_) => 'notenwart',
   light: KTokens.lightTokens.copyWith(
@@ -16,7 +17,7 @@ final notenwartBrand = KBrand(
     lineStrong: const Color(0xFFC9BDA4),
     text: _navy,
     muted: const Color(0xFF515C70),
-    faint: const Color(0xFF7D8492),
+    faint: const Color(0xFF626A7A),
     accent: _navy,
     accentSoft: const Color(0x26B8862E),
     accentText: _paper,
@@ -33,7 +34,7 @@ final notenwartBrand = KBrand(
     lineStrong: const Color(0xFF4A5C7D),
     text: _paper,
     muted: const Color(0xFFB9BFCB),
-    faint: const Color(0xFF8E98AB),
+    faint: const Color(0xFFA3ACBC),
     accent: _brassLight,
     accentSoft: const Color(0x33D9A441),
     accentText: _navy,

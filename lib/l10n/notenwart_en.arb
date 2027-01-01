@@ -173,5 +173,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "privacy": "Privacy",
+  "privacyNetwork": "What the app connects to",
+  "privacyNetworkText": "Only the notenwart server that was entered when signing in. Nobody else receives anything: no usage data, no crash reports, and there is no advertising.",
+  "privacyDevice": "What is on this device",
+  "privacyDeviceText": "The system’s key store holds the server, the name, the email address and the session, but never the password. The list of one’s own music is kept encrypted, and so are the parts and what is written on them, if they are to stay on this device. Which ensembles were chosen and how the app looks are kept, too.",
+  "privacyEnd": "When it goes",
+  "privacyEndText": "Signing out removes everything of the account from this device. When a session ends by itself, the music goes; the server, the name, the email address and the choice of ensembles stay for the next sign-in.",
+  "privacyServer": "What the server knows",
+  "privacyServerText": "It knows the account and sees which parts the app fetches, and when. Whoever runs the server is responsible for that and can say what it stores."
 }

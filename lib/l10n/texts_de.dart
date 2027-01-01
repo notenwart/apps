@@ -292,4 +292,35 @@ class TextsDe extends Texts {
   String version(String version) {
     return 'Version $version';
   }
+
+  @override
+  String get privacy => 'Datenschutz';
+
+  @override
+  String get privacyNetwork => 'Womit sich die App verbindet';
+
+  @override
+  String get privacyNetworkText =>
+      'Nur mit dem notenwart-Server, der beim Anmelden eingegeben wurde. Sonst bekommt niemand etwas: keine Nutzungsdaten, keine Absturzberichte, und es gibt keine Werbung.';
+
+  @override
+  String get privacyDevice => 'Was auf diesem Gerät liegt';
+
+  @override
+  String get privacyDeviceText =>
+      'Im Schlüsselbund des Systems stehen Server, Name, E-Mail-Adresse und die Sitzung, aber nie das Passwort. Die Liste der eigenen Noten liegt verschlüsselt auf dem Gerät, ebenso die Stimmen samt Eintragungen, wenn sie hier bleiben sollen. Auch die Auswahl der Ensembles und die Darstellung merkt sich die App.';
+
+  @override
+  String get privacyEnd => 'Wann es verschwindet';
+
+  @override
+  String get privacyEndText =>
+      'Abmelden entfernt alles von diesem Konto vom Gerät. Endet eine Sitzung von selbst, verschwinden die Noten; Server, Name, E-Mail-Adresse und die Auswahl der Ensembles bleiben für die nächste Anmeldung.';
+
+  @override
+  String get privacyServer => 'Was der Server weiß';
+
+  @override
+  String get privacyServerText =>
+      'Er kennt das Konto und sieht, welche Stimmen die App wann holt. Dafür ist verantwortlich, wer den Server betreibt. Dort gibt es auch Auskunft, was er speichert.';
 }

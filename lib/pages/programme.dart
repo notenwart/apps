@@ -9,6 +9,7 @@ import '../app/model.dart';
 import '../app/pieces.dart';
 import '../app/words.dart';
 import '../l10n/texts.dart';
+import 'bar.dart';
 import 'part_row.dart';
 import 'player.dart';
 
@@ -31,12 +32,12 @@ class ProgrammePage extends StatelessWidget {
       final here = mine?.programmes.where((one) => one.id == programme).firstOrNull;
       if (mine == null || here == null) {
         return KScaffold(
-          topBar: const KTopBar(),
+          topBar: const PageBar(),
           body: EmptyView(t.programmeGone, icon: KIcons.calendar),
         );
       }
       return KScaffold(
-        topBar: KTopBar(title: here.name),
+        topBar: PageBar(title: here.name),
         body: ListView(
           padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
@@ -77,7 +78,7 @@ class ProgrammePage extends StatelessWidget {
         if (item.work case final listed?)
           ...() {
             final leading = SizedBox(
-              width: 24,
+              width: MediaQuery.textScalerOf(context).scale(24),
               child: Text('${++number}', textAlign: TextAlign.center, style: KText.label(k)),
             );
             final minutes = item.durationSeconds == null ? null : t.minutes((item.durationSeconds! / 60).ceil());
@@ -87,9 +88,10 @@ class ProgrammePage extends StatelessWidget {
               return [
                 KListRow(
                   leading: leading,
-                  title: Text(listed.title),
+                  title: Text(listed.title, maxLines: largeText(context) ? 4 : null),
                   subtitle: Text(
                     [?listed.composer ?? listed.arranger, t.noPartInWork, if (note != '') note].join(' · '),
+                    maxLines: largeText(context) ? 6 : null,
                   ),
                   divider: true,
                 ),

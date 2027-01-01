@@ -295,4 +295,35 @@ class TextsPl extends Texts {
   String version(String version) {
     return 'Wersja $version';
   }
+
+  @override
+  String get privacy => 'Prywatność';
+
+  @override
+  String get privacyNetwork => 'Z czym łączy się aplikacja';
+
+  @override
+  String get privacyNetworkText =>
+      'Tylko z serwerem notenwart podanym przy logowaniu. Nikt inny niczego nie otrzymuje: ani danych o użytkowaniu, ani raportów o awariach. Nie ma też reklam.';
+
+  @override
+  String get privacyDevice => 'Co jest na tym urządzeniu';
+
+  @override
+  String get privacyDeviceText =>
+      'W systemowym magazynie kluczy są: serwer, imię i nazwisko, adres e-mail i sesja, ale nigdy hasło. Lista własnych nut jest przechowywana w postaci zaszyfrowanej, podobnie jak głosy wraz z naniesionymi uwagami, jeśli mają pozostać na urządzeniu. Aplikacja pamięta też wybór zespołów i wygląd.';
+
+  @override
+  String get privacyEnd => 'Kiedy to znika';
+
+  @override
+  String get privacyEndText =>
+      'Wylogowanie usuwa z urządzenia wszystko, co należy do konta. Gdy sesja skończy się sama, znikają nuty; serwer, imię i nazwisko, adres e-mail i wybór zespołów pozostają do następnego logowania.';
+
+  @override
+  String get privacyServer => 'Co wie serwer';
+
+  @override
+  String get privacyServerText =>
+      'Zna konto i widzi, które głosy aplikacja pobiera i kiedy. Odpowiada za to osoba lub instytucja prowadząca serwer; ona też może powiedzieć, co serwer przechowuje.';
 }

@@ -61,6 +61,13 @@ The rules every falkOSS project follows are in
   tag everywhere at once, also in `rust/Cargo.toml` and `rust_builder/pubspec.yaml`.
 - **`NOTENWART_TEST`** gives the integration test a login of its own in the key store. Never run the test without it: it signs
   out. `tool/try.dart` sets it.
+- **Screen readers:** the gesture layer of the player is kept from them, since their tap has no place and would count as one on
+  the left, which turns back. What they can do is on each sheet (`_sheet` in `lib/pages/player.dart`).
+- **Large text:** what the kit keeps in one line gets more from `largeText` on (`lib/pages/bar.dart`).
+- **`IconAction` and `PageBar`** (`lib/pages/bar.dart`) instead of the kit's `KIconButton` and `KTopBar`: a screen reader finds a
+  button without a name beside each of the kit's. `apart` around every `KSection`, or its heading is read as part of a button.
+- **Apple's privacy manifest** (`PrivacyInfo.xcprivacy`) and the page *Privacy* (`lib/pages/privacy.dart`) say what the app does:
+  change them with it. **OPEN:** the link to a privacy policy, which app stores ask for in the app, too.
 - macOS slows down an app whose window is covered; the integration test holds `PlayingScreen.stayOn` against that.
 
 ## Checks

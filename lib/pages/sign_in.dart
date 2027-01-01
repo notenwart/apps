@@ -7,7 +7,9 @@ import '../api/address.dart';
 import '../app/model.dart';
 import '../app/words.dart';
 import '../l10n/texts.dart';
+import 'bar.dart';
 import 'notice.dart';
+import 'privacy.dart';
 
 /// Server, address, password, and the second factor if the account has one.
 class SignInPage extends StatefulWidget {
@@ -86,7 +88,7 @@ class _SignInPageState extends State<SignInPage> {
     final again = Navigator.of(context).canPop();
     final farewell = widget.model.farewell;
     return KScaffold(
-      topBar: again ? KTopBar(title: t.signInAgain) : null,
+      topBar: again ? PageBar(title: t.signInAgain) : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -163,6 +165,15 @@ class _SignInPageState extends State<SignInPage> {
                       busy: _busy,
                       expand: true,
                       onPressed: _busy ? null : _signIn,
+                    ),
+                    const SizedBox(height: 10),
+                    KButton(
+                      key: const ValueKey('privacy'),
+                      label: t.privacy,
+                      tone: KTone.quiet,
+                      expand: true,
+                      onPressed: () =>
+                          unawaited(Navigator.of(context).push(KPageRoute<void>(builder: (_) => const PrivacyPage()))),
                     ),
                   ],
                 ),

@@ -15,6 +15,7 @@ import '../app/screen.dart';
 import '../app/sealed.dart';
 import '../app/words.dart';
 import '../l10n/texts.dart';
+import 'bar.dart';
 import 'notice.dart';
 
 /// Sheet music to play from: whole pages, one or two at a time. Tapping at the side, swiping, keys and foot pedals (which
@@ -60,6 +61,9 @@ class _PlayerPageState extends State<PlayerPage> {
   bool _full = false;
   Timer? _hide;
 
+  /// Somebody finds their way by what a screen reader says, or with switches: nothing may go away by itself then.
+  bool _accessible = false;
+
   /// The room the pages have, from the last layout.
   Size _room = Size.zero;
 
@@ -81,6 +85,16 @@ class _PlayerPageState extends State<PlayerPage> {
     if (!PlayingScreen.canChoose) unawaited(PlayingScreen.full(true));
     unawaited(_readChoice());
     unawaited(_open());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final accessible = MediaQuery.accessibleNavigationOf(context);
+    if (accessible == _accessible) return;
+    _accessible = accessible;
+    _controls = true;
+    _hideSoon();
   }
 
   @override
@@ -240,6 +254,7 @@ class _PlayerPageState extends State<PlayerPage> {
   /// What is not music goes by itself, unless there is something to read or to decide.
   void _hideSoon() {
     _hide?.cancel();
+    if (_accessible) return;
     _hide = Timer(const Duration(seconds: 4), () {
       if (mounted && _pages != null) setState(() => _controls = false);
     });
@@ -402,6 +417,8 @@ class _PlayerPageState extends State<PlayerPage> {
       key: const ValueKey('music'),
       behavior: HitTestBehavior.opaque,
       onTapUp: _tap,
+      // A screen reader's tap has no place: it would count as one at the left and turn back. What it can do is on the sheets.
+      excludeFromSemantics: true,
       child: InteractiveViewer(
         transformationController: _zoom,
         maxScale: 5,
@@ -440,8 +457,16 @@ class _PlayerPageState extends State<PlayerPage> {
   Widget _sheet(Texts t, PageStore pages, int page) {
     final picture = pages.picture(page);
     return Semantics(
+      container: true,
       image: true,
-      label: '${_now.title}, ${_now.part.label}, ${t.pageOf(page + 1, _count)}',
+      label: '${_now.title}, ${_now.part.label}',
+      value: t.pageOf(page + 1, _count),
+      // Turning as with any other value: VoiceOver's swipe up and down, TalkBack's volume keys.
+      increasedValue: t.nextPage,
+      decreasedValue: t.previousPage,
+      onIncrease: () => _turn(true),
+      onDecrease: () => _turn(false),
+      onTap: _show,
       child: ColoredBox(
         color: const Color(0xFFFFFFFF),
         child: picture != null
@@ -474,9 +499,27 @@ class _PlayerPageState extends State<PlayerPage> {
   List<Widget> _bars(BuildContext context) {
     final t = Texts.of(context);
     final k = context.k;
+    final large = largeText(context);
+    final about = [?_now.by, _now.part.label].join(' · ');
     final sight = _sight;
     final many = widget.pieces.length > 1;
     final wide = _room.width > _room.height && _count > 1;
+    final views = [
+      if (wide)
+        KButton(
+          key: const ValueKey('two-pages'),
+          label: _sideBySide ? t.onePage : t.twoPages,
+          tone: KTone.quiet,
+          onPressed: () => unawaited(_choose(!_sideBySide)),
+        ),
+      if (PlayingScreen.canChoose)
+        KButton(
+          key: const ValueKey('full-screen'),
+          label: _full ? t.leaveFullScreen : t.fullScreen,
+          tone: KTone.quiet,
+          onPressed: () => unawaited(_fullScreen(!_full)),
+        ),
+    ];
     return [
       Positioned(
         top: 0,
@@ -485,48 +528,33 @@ class _PlayerPageState extends State<PlayerPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            KTopBar(
-              titleWidget: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _now.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: KText.heading(k).copyWith(fontSize: 16),
-                  ),
-                  Text(
-                    [?_now.by, _now.part.label].join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: KText.small(k),
-                  ),
-                ],
-              ),
+            PageBar(
+              // Two lines of large text do not fit into the bar: the second one goes below it then.
+              content: large
+                  ? BarTitle(_now.title)
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _now.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: KText.heading(k).copyWith(fontSize: 16),
+                        ),
+                        Text(about, maxLines: 1, overflow: TextOverflow.ellipsis, style: KText.small(k)),
+                      ],
+                    ),
               actions: [
                 if (_markings?.byLeaders ?? false)
-                  KIconButton(
+                  IconAction(
                     key: const ValueKey('leaders'),
                     icon: KIcons.pencil,
-                    tooltip: _leaders ? t.hideLeaders : t.showLeaders,
+                    name: _leaders ? t.hideLeaders : t.showLeaders,
                     active: _leaders,
                     onPressed: () => setState(() => _leaders = !_leaders),
                   ),
-                if (wide)
-                  KButton(
-                    key: const ValueKey('two-pages'),
-                    label: _sideBySide ? t.onePage : t.twoPages,
-                    tone: KTone.quiet,
-                    onPressed: () => unawaited(_choose(!_sideBySide)),
-                  ),
-                if (PlayingScreen.canChoose)
-                  KButton(
-                    key: const ValueKey('full-screen'),
-                    label: _full ? t.leaveFullScreen : t.fullScreen,
-                    tone: KTone.quiet,
-                    onPressed: () => unawaited(_fullScreen(!_full)),
-                  ),
+                if (!large) ...views,
               ],
             ),
             if (_pages case final pages?)
@@ -539,11 +567,21 @@ class _PlayerPageState extends State<PlayerPage> {
                     if (_noMarkings) t.noMarkings,
                     if (_markings?.old ?? false) t.oldMarkings,
                   ];
+                  if (large) notes.insert(0, '$about.');
                   if (notes.isEmpty) return const SizedBox.shrink();
                   return Container(
                     color: k.panel,
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                    child: Text(notes.join(' '), key: const ValueKey('part-note'), style: KText.small(k)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(notes.join(' '), key: const ValueKey('part-note'), style: KText.small(k)),
+                        if (large && views.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Wrap(spacing: 8, runSpacing: 8, children: views),
+                        ],
+                      ],
+                    ),
                   );
                 },
               ),
@@ -561,47 +599,49 @@ class _PlayerPageState extends State<PlayerPage> {
               border: Border(top: BorderSide(color: k.line)),
             ),
             padding: EdgeInsets.fromLTRB(10, 8, 10, 8 + MediaQuery.paddingOf(context).bottom),
-            child: Row(
-              children: [
-                if (many)
-                  KIconButton(
-                    key: const ValueKey('previous-piece'),
-                    icon: KIcons.arrowLeft,
-                    tooltip: t.previousPiece,
-                    onPressed: _piece > 0 ? () => _goTo(_piece - 1) : null,
+            child: apart(
+              Row(
+                children: [
+                  if (many)
+                    IconAction(
+                      key: const ValueKey('previous-piece'),
+                      icon: KIcons.arrowLeft,
+                      name: t.previousPiece,
+                      onPressed: _piece > 0 ? () => _goTo(_piece - 1) : null,
+                    ),
+                  IconAction(
+                    key: const ValueKey('previous-page'),
+                    icon: KIcons.chevronLeft,
+                    name: t.previousPage,
+                    onPressed: _pages == null ? null : () => _turn(false),
                   ),
-                KIconButton(
-                  key: const ValueKey('previous-page'),
-                  icon: KIcons.chevronLeft,
-                  tooltip: t.previousPage,
-                  onPressed: _pages == null ? null : () => _turn(false),
-                ),
-                Expanded(
-                  child: Text(
-                    sight.isEmpty
-                        ? ''
-                        : sight.length == 1
-                        ? t.pageOf(sight.first + 1, _count)
-                        : t.pagesOf(sight.first + 1, sight.last + 1, _count),
-                    key: const ValueKey('page-number'),
-                    textAlign: TextAlign.center,
-                    style: KText.small(k),
+                  Expanded(
+                    child: Text(
+                      sight.isEmpty
+                          ? ''
+                          : sight.length == 1
+                          ? t.pageOf(sight.first + 1, _count)
+                          : t.pagesOf(sight.first + 1, sight.last + 1, _count),
+                      key: const ValueKey('page-number'),
+                      textAlign: TextAlign.center,
+                      style: KText.small(k),
+                    ),
                   ),
-                ),
-                KIconButton(
-                  key: const ValueKey('next-page'),
-                  icon: KIcons.chevronRight,
-                  tooltip: t.nextPage,
-                  onPressed: _pages == null ? null : () => _turn(true),
-                ),
-                if (many)
-                  KIconButton(
-                    key: const ValueKey('next-piece'),
-                    icon: KIcons.forward,
-                    tooltip: t.nextPiece,
-                    onPressed: _piece < widget.pieces.length - 1 ? () => _goTo(_piece + 1) : null,
+                  IconAction(
+                    key: const ValueKey('next-page'),
+                    icon: KIcons.chevronRight,
+                    name: t.nextPage,
+                    onPressed: _pages == null ? null : () => _turn(true),
                   ),
-              ],
+                  if (many)
+                    IconAction(
+                      key: const ValueKey('next-piece'),
+                      icon: KIcons.forward,
+                      name: t.nextPiece,
+                      onPressed: _piece < widget.pieces.length - 1 ? () => _goTo(_piece + 1) : null,
+                    ),
+                ],
+              ),
             ),
           ),
         ),

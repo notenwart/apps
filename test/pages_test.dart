@@ -3,6 +3,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -310,5 +311,126 @@ void main() {
     expect(find.byKey(const ValueKey('part-$hymn')), findsOneWidget);
     expect(find.byKey(const ValueKey('part-$march')), findsNothing);
     await leave(tester);
+  });
+
+  testWidgets('says what the app sends and keeps, also before signing in', (tester) async {
+    for (final signedIn in [false, true]) {
+      await show(tester, signedIn: signedIn);
+      if (signedIn) {
+        await tester.tap(find.byKey(const ValueKey('account')));
+        await settle(tester);
+      }
+      await tester.ensureVisible(find.byKey(const ValueKey('privacy')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('privacy')));
+      await settle(tester);
+      expect(find.textContaining('Nobody else receives anything'), findsOneWidget);
+      await leave(tester);
+    }
+  });
+
+  group('for everybody:', () {
+    testWidgets('text three times as large fits on a small phone', (tester) async {
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      for (final language in ['en', 'de', 'pl']) {
+        for (final scale in [1.4, 2.0, 3.12]) {
+          tester.platformDispatcher
+            ..localesTestValue = [Locale(language)]
+            ..textScaleFactorTestValue = scale;
+          final reason = '$language, $scale';
+          await show(tester, size: const Size(375, 667), signedIn: false);
+          expect(tester.takeException(), isNull, reason: 'signing in, $reason');
+          await leave(tester);
+          await show(tester, size: const Size(375, 667));
+          expect(tester.takeException(), isNull, reason: 'the music, $reason');
+          await tester.tap(find.byKey(const ValueKey('account')));
+          await settle(tester);
+          expect(tester.takeException(), isNull, reason: 'the account, $reason');
+          final list = tester.state<ScrollableState>(find.byType(Scrollable).last).position;
+          list.jumpTo(list.maxScrollExtent);
+          await settle(tester);
+          expect(tester.takeException(), isNull, reason: 'the end of the account, $reason');
+          await tester.tap(find.byKey(const ValueKey('back')).last);
+          await settle(tester);
+          await tester.ensureVisible(find.byKey(const ValueKey('part-$march')));
+          await settle(tester);
+          await openFirst(tester);
+          expect(page(0), isTrue);
+          expect(tester.takeException(), isNull, reason: 'playing, $reason');
+          expect(find.textContaining('Trompete 1'), findsWidgets, reason: reason);
+          await leave(tester);
+        }
+      }
+    });
+
+    testWidgets('what can be tapped has a name and room, and text stands out from its ground', (tester) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      for (final brightness in Brightness.values) {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        for (final signedIn in [false, true]) {
+          await show(tester, signedIn: signedIn);
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          if (signedIn) {
+            await tester.tap(find.byKey(const ValueKey('account')));
+            await settle(tester);
+            await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+            await tester.tap(find.byKey(const ValueKey('back')).last);
+            await settle(tester);
+            await openFirst(tester);
+            await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          }
+          await leave(tester);
+        }
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('a screen reader finds headings beside the buttons, not in their names', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await show(tester);
+      final labels = <String>[];
+      void walk(SemanticsNode node) {
+        if (!node.isMergedIntoParent) labels.add(node.getSemanticsData().label);
+        node.visitChildren((child) {
+          walk(child);
+          return true;
+        });
+      }
+
+      walk(tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+      expect(labels, contains('WORKS'));
+      expect(labels.where((label) => label.contains('WORKS') && label != 'WORKS'), isEmpty);
+      await leave(tester);
+      semantics.dispose();
+    });
+
+    testWidgets('a screen reader turns pages, and nothing goes away under it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        accessibleNavigation: true,
+      );
+      await show(tester);
+      await openFirst(tester);
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.byKey(const ValueKey('next-page')), findsOneWidget, reason: 'the buttons stay');
+
+      SemanticsNode sheet() => tester.getSemantics(find.bySemanticsLabel('Marsch, Trompete 1'));
+      expect(sheet().value, 'Page 1 of 3');
+      tester.semantics.performAction(find.semantics.byLabel('Marsch, Trompete 1'), SemanticsAction.increase);
+      await settle(tester);
+      expect(sheet().value, 'Page 2 of 3');
+      tester.semantics.performAction(find.semantics.byLabel('Marsch, Trompete 1'), SemanticsAction.tap);
+      await settle(tester);
+      expect(sheet().value, 'Page 2 of 3', reason: 'a tap with no place turns nothing');
+      tester.semantics.performAction(find.semantics.byLabel('Marsch, Trompete 1'), SemanticsAction.decrease);
+      await settle(tester);
+      expect(sheet().value, 'Page 1 of 3');
+      await leave(tester);
+      semantics.dispose();
+    });
   });
 }
