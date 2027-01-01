@@ -23,6 +23,15 @@ said=$(sed -n 's/^version: *//p' pubspec.yaml)
 shown=$(sed -n "s/^const appVersion = '\(.*\)';/\1/p" lib/app/version.dart)
 [ "$shown" = "$version" ] || problem lib/app/version.dart "shows version ${shown:-(none)}, not $version"
 
+# The native library and the package that builds it go with the app.
+says() { # file, version found
+  [ "$2" = "$version" ] || problem "$1" "says version ${2:-(none)}, not $version"
+}
+says rust/Cargo.toml "$(sed -n 's/^version = "\(.*\)"/\1/p' rust/Cargo.toml)"
+says rust/Cargo.lock "$(grep -A 1 '^name = "notenwart_bridge"$' rust/Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')"
+says rust_builder/pubspec.yaml "$(sed -n 's/^version: *//p' rust_builder/pubspec.yaml)"
+says rust_builder/android/build.gradle "$(sed -n "s/^version '\(.*\)'/\1/p" rust_builder/android/build.gradle)"
+
 # The apps share notenwart's version numbers: the first two places are those of the notenwart whose API they were made for,
 # the third is its own or a later one, for a correction of the apps alone.
 notenwart=$(sed -n "s/^const apiVersion = '\(.*\)';/\1/p" lib/api/api.g.dart)

@@ -302,15 +302,6 @@ packages:
       url: "https://github.com/kernoid/kernoid"
     source: git
     version: "0.13.3"
-  kernoid_native:
-    dependency: "direct main"
-    description:
-      path: "kit/flutter/kernoid_native"
-      ref: "v0.13.3"
-      resolved-ref: "0381278b34877a83bccb97d4c676e22790d5d02e"
-      url: "https://github.com/kernoid/kernoid"
-    source: git
-    version: "0.13.3"
   kernoid_sdk:
     dependency: "direct overridden"
     description:
@@ -410,6 +401,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.0"
+  notenwart_bridge:
+    dependency: "direct main"
+    description:
+      path: rust_builder
+      relative: true
+    source: path
+    version: "0.2.1"
   objective_c:
     dependency: transitive
     description:

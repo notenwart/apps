@@ -13,6 +13,7 @@ import 'package:notenwart/app/app.dart';
 import 'package:notenwart/app/login.dart';
 import 'package:notenwart/app/model.dart';
 import 'package:notenwart/app/score.dart';
+import 'package:notenwart/app/sealed.dart';
 
 import 'support.dart';
 
@@ -42,8 +43,13 @@ class _Model extends AppModel {
   @override
   Future<OpenPart> open(MyPart part) async {
     opened.add(part.id);
-    return OpenPart(part.id);
+    return OpenPart(SealedFile(File(part.id), about: '', key: ''));
   }
+
+  final damagedParts = <String>[];
+
+  @override
+  Future<void> damaged(MyPart part) async => damagedParts.add(part.id);
 
   @override
   Future<void> refresh() async {}
@@ -240,6 +246,25 @@ void main() {
     await show(tester);
     await openFirst(tester);
     expect(find.byKey(const ValueKey('part-error')), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('a damaged part is fetched again, once', (tester) async {
+    final paper = Score.open;
+    var tries = 0;
+    Score.open = (file) => ++tries == 1 ? throw const Unsealable() : paper(file);
+    final model = await show(tester);
+    await openFirst(tester);
+    expect(page(0), isTrue);
+    expect(model.opened, [march, march]);
+    expect(model.damagedParts, [march]);
+    await leave(tester);
+
+    Score.open = (_) => throw const Unsealable();
+    final again = await show(tester);
+    await openFirst(tester);
+    expect(find.byKey(const ValueKey('part-error')), findsOneWidget);
+    expect(again.opened, hasLength(2));
     await leave(tester);
   });
 

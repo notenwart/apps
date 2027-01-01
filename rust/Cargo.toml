@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+# The app's one native library (kernoid's KPR 0008, 21): a crate on kernoid's `kernoid_bridge`, whose generated API Dart
+# calls, with notenwart's part registered as the program `notenwart`: what is kept on the device, sealed with kernoid's own
+# sealing, and read from there without ever being a readable file. A workspace of its own; the exact versions are in
+# `Cargo.lock`, permissive (`deny.toml`) and at least two weeks old when taken.
+[workspace]
+
+[package]
+name = "notenwart_bridge"
+version = "0.2.1"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+repository = "https://github.com/notenwart/apps"
+description = "The native library of notenwart's app: kernoid's bridge and the sealed shelf"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+# kernoid's bridge, from git at the tag of the kernoid release whose Dart packages the app uses. It brings the reader of PDFs.
+kernoid_bridge = { git = "https://github.com/kernoid/kernoid", tag = "v0.13.3" }
+# kernoid's sealing and codecs, from crates.io like all its crates below the bridge.
+kernoid-codec = "0.13.3"
+kernoid-crypt = { version = "0.13.3", default-features = false, features = ["seal"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.157"
+# The runtime kernoid's bridge runs on: files and PDFs are waited for on its blocking threads.
+tokio = { version = "1.53.3", features = ["rt"] }
+
+[dev-dependencies]
+tokio = { version = "1.53.3", features = ["rt-multi-thread", "macros"] }
+
+# Dependencies are optimised in debug builds too, as in kernoid_bridge.
+[profile.dev.package."*"]
+opt-level = 2
+
+[lints.rust]
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

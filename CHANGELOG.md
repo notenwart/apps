@@ -10,7 +10,8 @@ The first version, for notenwart 0.2.1 and with its number: apps 0.2.x belong to
 - **Playing from them:** whole pages, one or two at a time, in full screen. They turn by tapping at the side, by swiping, and
   with keys and foot pedals; after the last page comes the next piece of the programme.
 - **Without a connection:** the parts of an ensemble are kept on the device if one wants that, and stay as current as the last
-  connection. They go when somebody signs out, when the session ends, and when the server no longer shows them.
+  connection. They lie there encrypted, with a key in the system's key store. They go when somebody signs out, when the session
+  ends, and when the server no longer shows them.
 - Signing in with a password and, if the account has one, a code. Accounts with only a passkey, or that sign in through their
   organisation, cannot use the app yet; it says so.
 - In English, German and Polish, light and dark.

@@ -3,6 +3,11 @@
 # "Own code first" (`own-code`) in falkoss/starterpack, docs/practices.md; its bin/check-project finds what is missing here
 # and what is no longer used. `OPEN:` begins the reason of what is still to be decided or replaced.
 
+[cargo]
+serde = "what the ecosystem has agreed on for serialisation"
+serde_json = "JSON for serde: how Dart and the sealed shelf speak"
+tokio = "the asynchronous runtime the ecosystem has agreed on; kernoid's bridge runs on it"
+
 [pub]
 flutter_lints = "the lints Flutter's own project recommends; only for the analysis"
 intl = "Dart's own package for plurals and dates, which Flutter's generated translations call"

@@ -1,0 +1,44 @@
+// The key store of Android's (KeyStorePlugin.java); the Rust library is built by hook/build.dart.
+
+group 'app.notenwart.notenwart_bridge'
+version '0.2.1'
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.3.0'
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: 'com.android.library'
+
+android {
+    if (project.android.hasProperty("namespace")) {
+        namespace 'app.notenwart.notenwart_bridge'
+    }
+
+    // Bumping the plugin compileSdkVersion requires all clients of this plugin
+    // to bump the version in their app.
+    compileSdkVersion 36
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        // The Android Keystore's KeyGenParameterSpec (KeyStorePlugin) needs API 23; kernoid's app needs 33.
+        minSdkVersion 23
+    }
+}

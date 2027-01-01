@@ -42,20 +42,23 @@ instead of failing.
 ## What is on your device
 
 - **The login** is in the system's key store and nowhere else. The password is not kept.
-- **The parts you keep** are ordinary PDF files in the app's own folder, **not encrypted by the app**: whoever can read your
-  files can read them. The device holds the parts of one account at a time.
+- **The parts you keep**, and the list of what you play, are encrypted in the app's own folder (XChaCha20-Poly1305, by
+  [kernoid](https://kernoid.dev)); the key is in the key store with the login. That holds for a part you only look at, too:
+  it is never a readable file. Only which ensembles you chose is readable, as numbers. The device holds the parts of one
+  account at a time.
+- It protects copies of the files – a backup, a disk that is passed on –, not against somebody who uses your unlocked device.
 - **They go** when you sign out, when another account signs in, when the session ends (after 30 days at most), and when the
   server says that a part is no longer yours. Without a connection the app cannot know the last; it happens at the next one.
 - The app connects to your server and to nothing else. No telemetry.
 
 ## Building it
 
-With [Flutter](https://docs.flutter.dev/get-started/install) 3.50 and [rustup](https://rustup.rs): the native library of
-kernoid's app kit comes as source and is compiled with the app.
+With [Flutter](https://docs.flutter.dev/get-started/install) 3.50 and [rustup](https://rustup.rs): the native library, with
+kernoid's in it, is compiled with the app.
 
 ```sh
 flutter pub get
-scripts/rust-toolchain.sh     # the Rust that the kit names
+scripts/rust-toolchain.sh     # the Rust that rust/rust-toolchain.toml names
 flutter run -d macos          # or linux, windows, a phone
 ```
 
@@ -67,6 +70,7 @@ It needs macOS 27, iOS 27, Android 13, or a Linux with GTK 3.
 | [tool/generate.dart](tool/generate.dart) | makes `lib/api/api.g.dart` from it |
 | `lib/api/` | the API: addresses, sessions, HTTP |
 | `lib/app/` | who is signed in, what is kept, how a PDF is drawn |
+| [rust/](rust/), [rust_builder/](rust_builder/) | the native library: kernoid's bridge, and what seals and opens the files |
 | `lib/pages/` | the pages, built from `kernoid_ui` |
 | `lib/l10n/` | the texts (`notenwart_*.arb`) and what is generated from them |
 | `integration_test/`, [tool/try.dart](tool/try.dart) | the whole app against a notenwart that runs |

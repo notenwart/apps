@@ -15,9 +15,10 @@ class Login {
     required this.expiresAt,
     this.token,
     this.device,
+    this.key,
   });
 
-  Login.of(Uri server, NewSession session)
+  Login.of(Uri server, NewSession session, {String? key})
     : this(
         server: server,
         account: session.account,
@@ -26,6 +27,7 @@ class Login {
         expiresAt: session.expiresAt,
         token: session.token,
         device: session.device,
+        key: key,
       );
 
   factory Login.fromJson(Map<String, Object?> json) => Login(
@@ -36,6 +38,7 @@ class Login {
     expiresAt: DateTime.parse(json['expires_at']! as String),
     token: json['token'] as String?,
     device: json['device'] as String?,
+    key: json['key'] as String?,
   );
 
   final Uri server;
@@ -54,8 +57,23 @@ class Login {
   /// kernoid's token for this device ([NewSession.device]).
   final String? device;
 
+  /// Opens what this login keeps on the device. It goes with the session: whatever of the files is still somewhere then, in a
+  /// copy of the disk, say, nobody can read.
+  final String? key;
+
   Login ended() =>
       Login(server: server, account: account, address: address, name: name, expiresAt: expiresAt, device: device);
+
+  Login withKey(String key) => Login(
+    server: server,
+    account: account,
+    address: address,
+    name: name,
+    expiresAt: expiresAt,
+    token: token,
+    device: device,
+    key: key,
+  );
 
   Map<String, Object?> toJson() => {
     'server': '$server',
@@ -65,6 +83,7 @@ class Login {
     'expires_at': expiresAt.toUtc().toIso8601String(),
     'token': ?token,
     'device': ?device,
+    'key': ?key,
   };
 
   /// The integration test keeps its login apart, so that it never touches the one of somebody who uses the app on the same

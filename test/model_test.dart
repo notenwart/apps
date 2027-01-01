@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:kernoid_shell/kernoid_shell.dart' show KeyStore;
 import 'package:notenwart/api/transport.dart';
 import 'package:notenwart/app/login.dart';
 import 'package:notenwart/app/model.dart';
+import 'package:notenwart/app/sealed.dart';
 
 import 'support.dart';
 
@@ -19,11 +21,25 @@ class _Locked implements KeyStore {
   Future<void> delete({required String key}) => throw StateError('locked');
 }
 
+class _ReadOnly implements KeyStore {
+  _ReadOnly(this._store);
+
+  final KeyStore _store;
+
+  @override
+  Future<String?> read({required String key}) => _store.read(key: key);
+  @override
+  Future<void> write({required String key, required String value}) => throw StateError('locked');
+  @override
+  Future<void> delete({required String key}) => throw StateError('locked');
+}
+
 void main() {
   late FakeServer server;
   late Directory root;
   late AppModel model;
   setUp(() async {
+    Sealing.instance = FakeSealing();
     KeyStore.instance = KeyStore.memory();
     server = await FakeServer.start();
     root = Directory.systemTemp.createTempSync('notenwart-test-');
@@ -43,6 +59,7 @@ void main() {
         password: password,
         askCode: code ?? (_) async => fail('asked for a code'),
       );
+  Future<String> content(OpenPart part) async => utf8.decode(await Sealing.instance.read(part.file));
   Future<void> keepBand() => model.keep(model.music!.first, true);
   Future<AppModel> restart() async {
     model.dispose();
@@ -60,9 +77,12 @@ void main() {
     expect(server.signedInWith!['lifetime_seconds'], 30 * 24 * 3600);
     await keepBand();
     final token = server.sessions.keys.single;
+    final key = (await Login.read())!.key!;
     for (final file in root.listSync(recursive: true).whereType<File>()) {
-      expect(file.readAsStringSync(), isNot(contains(token)), reason: file.path);
+      final text = utf8.decode(file.readAsBytesSync(), allowMalformed: true).replaceFirst('SEALED $key', '');
+      expect(text, isNot(anyOf(contains(token), contains(key))), reason: file.path);
     }
+    expect(readable(root), isFalse);
     await restart();
     expect(model.login!.token, token);
   });
@@ -121,7 +141,7 @@ void main() {
     KeyStore.instance = _Locked();
     await restart();
     expect(model.farewell, Farewell.locked);
-    expect(pdfs(root), hasLength(2));
+    expect(partsIn(root), hasLength(2));
     KeyStore.instance = open;
     await model.start();
     expect(model.login, isNotNull);
@@ -139,20 +159,21 @@ void main() {
     expect(music.ensemble.name, 'Blaskapelle');
     final kept = music.works.first.parts.single;
     expect(model.canOpen(kept), isTrue);
-    expect(File((await model.open(kept)).path).readAsStringSync(), '%PDF $march');
+    expect(await content(await model.open(kept)), '%PDF $march');
     final other = read(someMusic()).last.works.single.parts.single;
     expect(model.canOpen(other), isFalse);
     await expectLater(model.open(other), throwsA(isA<NoAnswer>()));
-    expect(pdfs(root), hasLength(2));
+    expect(partsIn(root), hasLength(2));
   });
 
   test('a part that is only looked at is gone when it is closed', () async {
     await signIn();
     await model.refresh();
     final part = await model.open(model.music!.first.works.first.parts.single);
-    expect(pdfs(root), hasLength(1));
+    expect(partsIn(root), hasLength(1));
+    expect(readable(root), isFalse);
     await part.close();
-    expect(pdfs(root), isEmpty);
+    expect(partsIn(root), isEmpty);
   });
 
   test('parts go with the access: from an ensemble, and from the library', () async {
@@ -161,14 +182,14 @@ void main() {
     await keepBand();
     server.music = [someMusic().last];
     await model.refresh();
-    expect(pdfs(root), isEmpty);
+    expect(partsIn(root), isEmpty);
     server.music = someMusic();
     await model.refresh();
-    expect(pdfs(root), hasLength(2));
+    expect(partsIn(root), hasLength(2));
     server.inLibrary = false;
     await model.refresh();
     expect(model.outside, isTrue);
-    expect(pdfs(root), isEmpty);
+    expect(partsIn(root), isEmpty);
   });
 
   test('when the server ends the session the parts go; signing in again brings them back', () async {
@@ -179,14 +200,14 @@ void main() {
     await model.refresh();
     expect(model.login, isNull);
     expect(model.farewell, Farewell.ended);
-    expect(pdfs(root), isEmpty);
+    expect(partsIn(root), isEmpty);
     expect((await Login.read())!.token, isNull);
     await restart();
     expect(model.before!.address, 'tim@band.example');
     await signIn();
     expect(server.signedInWith!['device_token'], 'device');
     await model.refresh();
-    expect(pdfs(root), hasLength(2));
+    expect(partsIn(root), hasLength(2));
   });
 
   test('an answer of somebody else on the way does not cost the parts', () async {
@@ -203,7 +224,7 @@ void main() {
       await model.refresh();
       expect(model.login, isNotNull);
       expect(model.offline, isNotNull);
-      expect(pdfs(root), hasLength(2));
+      expect(partsIn(root), hasLength(2));
     }
   });
 
@@ -245,12 +266,12 @@ void main() {
     final files = server.asked.where((one) => one.endsWith('/file')).length;
     await signIn();
     await model.refresh();
-    expect(pdfs(root), hasLength(2));
+    expect(partsIn(root), hasLength(2));
     expect(server.asked.where((one) => one.endsWith('/file')).length, files);
     await signIn(who: 'hana');
     await model.refresh();
     expect(model.kept, isEmpty);
-    expect(pdfs(root), isEmpty);
+    expect(partsIn(root), isEmpty);
   });
 
   test('a part that is not ready yet is left for later', () async {
@@ -258,10 +279,91 @@ void main() {
     await signIn();
     await model.refresh();
     await keepBand();
-    expect(pdfs(root), hasLength(1));
+    expect(partsIn(root), hasLength(1));
     expect(model.fetching, isNull);
     server.notReady.clear();
     await model.refresh();
-    expect(pdfs(root), hasLength(2));
+    expect(partsIn(root), hasLength(2));
+  });
+
+  test('each login has a key of its own, which goes with the session', () async {
+    await signIn();
+    final first = (await Login.read())!.key;
+    expect(first, isNotNull);
+    await signIn();
+    expect((await Login.read())!.key, first, reason: 'the same person, whose parts stay');
+    await model.refresh();
+    server.sessions.clear();
+    await model.refresh();
+    expect((await Login.read())!.key, isNull);
+    await signIn();
+    expect((await Login.read())!.key, isNot(anyOf(isNull, first)));
+  });
+
+  /// As an early version of the app left it: no key, and everything readable.
+  Future<void> unseal() async {
+    final login = (await Login.read())!;
+    for (final file in root.listSync(recursive: true).whereType<File>().toList()) {
+      final name = file.uri.pathSegments.last;
+      final part = RegExp(r'^(.{36})_(\d+)\.sealed$').firstMatch(name);
+      final about = part != null ? 'part ${part[1]} ${part[2]}' : 'music';
+      if (!name.endsWith('.sealed')) continue;
+      final bytes = await Sealing.instance.read(SealedFile(file, about: about, key: login.key!));
+      File(file.path.replaceFirst('.sealed', part != null ? '.pdf' : '.json')).writeAsBytesSync(bytes);
+      file.deleteSync();
+    }
+    final json = login.toJson()..remove('key');
+    await KeyStore.instance.write(key: 'notenwart.login', value: jsonEncode(json));
+  }
+
+  test('a login of an early version gets a key, and its parts are sealed, without a connection', () async {
+    await signIn();
+    await model.refresh();
+    await keepBand();
+    await unseal();
+    expect(readable(root), isTrue);
+    await server.close();
+    await restart();
+    await model.refresh();
+    expect(readable(root), isFalse);
+    expect((await Login.read())!.key, isNotNull);
+    expect(await content(await model.open(model.music!.single.works.first.parts.single)), '%PDF $march');
+  });
+
+  test('if the key store does not take the new key, nothing is changed', () async {
+    await signIn();
+    await model.refresh();
+    await keepBand();
+    await unseal();
+    KeyStore.instance = _ReadOnly(KeyStore.instance);
+    await restart();
+    expect(model.farewell, Farewell.locked);
+    expect(partsIn(root), hasLength(2));
+  });
+
+  test('without its key a login loses its parts and fetches them again', () async {
+    await signIn();
+    await model.refresh();
+    await keepBand();
+    final files = server.asked.where((one) => one.endsWith('/file')).length;
+    final json = (await Login.read())!.toJson()..remove('key');
+    await KeyStore.instance.write(key: 'notenwart.login', value: jsonEncode(json));
+    await restart();
+    expect(model.kept, hasLength(1));
+    await model.refresh();
+    expect(server.asked.where((one) => one.endsWith('/file')).length, files + 2);
+    expect(await content(await model.open(model.music!.first.works.first.parts.single)), '%PDF $march');
+  });
+
+  test('a damaged part comes again from the server', () async {
+    await signIn();
+    await model.refresh();
+    await keepBand();
+    final part = model.music!.first.works.first.parts.single;
+    final kept = await model.open(part);
+    kept.file.file.writeAsStringSync('SEALED');
+    await expectLater(content(kept), throwsA(isA<Unsealable>()));
+    await model.damaged(part);
+    expect(await content(await model.open(part)), '%PDF $march');
   });
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notenwart/api/transport.dart';
+import 'package:notenwart/app/sealed.dart';
 
 import 'support.dart';
 
@@ -69,7 +70,7 @@ void main() {
   test('leaves nothing of a file that did not come whole', () async {
     final folder = Directory.systemTemp.createTempSync('notenwart-test-');
     addTearDown(() => folder.deleteSync(recursive: true));
-    final file = File('${folder.path}/a.pdf');
+    final file = SealedFile(File('${folder.path}/a.sealed'), about: 'a', key: 'key');
     server.instead = (request) async {
       request.response.headers.contentType = ContentType('application', 'pdf');
       request.response.contentLength = 1000;
@@ -78,7 +79,10 @@ void main() {
       await socket.flush();
       socket.destroy();
     };
-    await expectLater(transport.file('GET', '/f', media: 'application/pdf', to: file), trouble(Trouble.unreachable));
-    expect(file.existsSync(), isFalse);
+    await expectLater(
+      transport.file('GET', '/f', media: 'application/pdf', to: () => FakeSealing().create(file)),
+      trouble(Trouble.unreachable),
+    );
+    expect(file.file.existsSync(), isFalse);
   });
 }

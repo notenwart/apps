@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-# The app on all five platforms: format, analysis and tests of Dart, the generated files compared, and a build for macOS,
+# The app on all five platforms: format, lints and tests of its Rust part (rust/), format, analysis and tests of Dart, the generated files compared, and a build for macOS,
 # iOS (simulator), Linux, Android and Windows. kernoid's app kit comes from git at a release's tag and brings its native
-# library as source, which the build compiles with the Rust it names (scripts/rust-toolchain.sh). Flutter comes from its
+# library as source, which the build compiles into the app's own with the Rust that rust/rust-toolchain.toml names. Flutter comes from its
 # repository at the version named here. The licence check (REUSE) and the sign-off (DCO) on every commit come from
 # falkoss/starterpack, pinned by commit; actions are pinned by commit, with the version as a comment. The apps of a release
 # are release.yml's.
@@ -20,6 +20,26 @@ env:
   FLUTTER_VERSION: 3.50.0
 
 jobs:
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ../scripts/rust-toolchain.sh
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
+  deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: rust/Cargo.toml
+
   # Which Mac `apple` takes: the organisation's own if it is online, else GitHub's.
   mac:
     uses: falkoss/starterpack/.github/workflows/macos-runner.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
@@ -49,7 +69,7 @@ jobs:
           dart run tool/generate.dart
           flutter gen-l10n
           git diff --exit-code lib/api lib/l10n
-      - run: dart format --output=none --set-exit-if-changed lib integration_test test tool
+      - run: dart format --output=none --set-exit-if-changed lib integration_test test tool rust_builder/hook
       - run: flutter analyze
       - run: flutter test
       - run: flutter build macos --debug

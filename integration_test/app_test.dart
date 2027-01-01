@@ -86,6 +86,7 @@ void main() {
     for (var i = 0; i < 200 && !done(); i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    if (!done()) await picture(tester, 'failed');
     expect(done(), isTrue, reason: what);
   }
 
@@ -105,13 +106,22 @@ void main() {
   }
 
   testWidgets('a member signs in, plays, keeps their parts, goes offline, loses them, signs out', (tester) async {
-    await loadKernoid();
+    await loadKernoid(library: 'notenwart_bridge');
     await Login.forget();
     final root = Directory.systemTemp.createTempSync('notenwart-app-');
     List<File> parts() => [
       for (final entry in root.listSync(recursive: true))
-        if (entry is File && entry.path.endsWith('.pdf')) entry,
+        if (entry is File && RegExp(r'^[0-9a-f-]{36}_').hasMatch(entry.uri.pathSegments.last)) entry,
     ];
+    // Neither a PDF nor a list: everything is sealed but the choice, which has ids alone.
+    bool readable() => root.listSync(recursive: true).whereType<File>().any((file) {
+      final bytes = latin1.decode(file.readAsBytesSync());
+      return bytes.contains('%PDF') || bytes.contains('"title"') || bytes.contains('/Type');
+    });
+
+    // A test that was stopped may have left them outside.
+    final ensemble = _Ensemble(server, settings);
+    await ensemble.putBack();
 
     final wire = await Wire.to(server);
     // Sends the app's connections through the wire; the address stays the server's own.
@@ -149,6 +159,7 @@ void main() {
       await tap(tester, keyed('item-').first);
       await until(tester, () => shows(key('page-0')), 'the first page');
       await picture(tester, '06-player');
+      expect(readable(), isFalse, reason: 'what is being looked at is sealed');
       await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
       await until(tester, () => shows(keyed('page-')), 'a page after turning');
       await picture(tester, '07-turned');
@@ -173,6 +184,7 @@ void main() {
             for (final part in work.parts) part.id,
       };
       await until(tester, () => parts().length == own.length, 'every part on the device');
+      expect(readable(), isFalse, reason: 'what is kept is sealed');
       await picture(tester, '10-kept');
       // The rest in the other look and in another language, for the pictures.
       Appearance.mode.value = KThemeMode.light;
@@ -193,7 +205,6 @@ void main() {
 
       // Taken out of the ensemble: the parts go with the next look at the server.
       wire.down = false;
-      final ensemble = _Ensemble(server, settings);
       await ensemble.takeOut();
       try {
         await model.refresh();

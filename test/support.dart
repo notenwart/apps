@@ -2,8 +2,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:notenwart/api/api.g.dart';
+import 'package:notenwart/api/transport.dart';
+import 'package:notenwart/app/sealed.dart';
 
 const tim = '01900000-0000-7000-8000-000000000001';
 const hana = '01900000-0000-7000-8000-000000000002';
@@ -159,9 +162,76 @@ class FakeServer {
 
 List<MyEnsemble> read(List<Map<String, Object?>> music) => [for (final one in music) MyEnsemble.fromJson(one)];
 
-/// The PDFs anywhere below a folder.
-List<String> pdfs(Directory root) => [
+/// Seals as the native library does, only not safely: a file says with which key and as what it was sealed, and the rest is
+/// turned around so that it cannot be found in it.
+class FakeSealing implements Sealing {
+  int _keys = 0;
+
+  /// The disk is full.
+  bool full = false;
+
+  @override
+  Future<String> newKey() async => 'key ${++_keys}';
+
+  static String _head(SealedFile file) => 'SEALED ${file.key} ${file.about}\n';
+
+  @override
+  Future<Receiver> create(SealedFile to) async {
+    if (full) throw FileSystemException('full', to.file.path);
+    final out = await to.file.open(mode: FileMode.write);
+    await out.writeString(_head(to));
+    return _FakeReceiver(to.file, out);
+  }
+
+  @override
+  Future<Uint8List> read(SealedFile from) async {
+    // As the native library says it: with no reason.
+    if (!await from.file.exists()) throw const FileSystemException('sealed file');
+    final bytes = await from.file.readAsBytes();
+    final head = utf8.encode(_head(from));
+    if (bytes.length < head.length || utf8.decode(bytes.sublist(0, head.length), allowMalformed: true) != _head(from)) {
+      throw const Unsealable();
+    }
+    return Uint8List.fromList([for (final byte in bytes.skip(head.length)) byte ^ 0xff]);
+  }
+}
+
+class _FakeReceiver implements Receiver {
+  _FakeReceiver(this._file, this._out);
+
+  final File _file;
+  final RandomAccessFile _out;
+
+  @override
+  Future<void> take(List<int> piece) => _out.writeFrom([for (final byte in piece) byte ^ 0xff]);
+
+  @override
+  Future<void> finish() => _out.close();
+
+  @override
+  Future<void> giveUp() async {
+    await _out.close();
+    if (await _file.exists()) await _file.delete();
+  }
+}
+
+Future<void> put(Future<Receiver> Function() to, String content) async {
+  final out = await to();
+  await out.take(utf8.encode(content));
+  await out.finish();
+}
+
+final _part = RegExp(r'^[0-9a-f-]{36}_\d+\.');
+
+/// The files of parts anywhere below a folder.
+List<String> partsIn(Directory root) => [
   if (root.existsSync())
     for (final entry in root.listSync(recursive: true))
-      if (entry is File && entry.path.contains('.pdf')) entry.uri.pathSegments.last,
+      if (entry is File && _part.hasMatch(entry.uri.pathSegments.last)) entry.uri.pathSegments.last,
 ];
+
+/// That nobody can read below a folder what is played there.
+bool readable(Directory root) => root.listSync(recursive: true).whereType<File>().any((file) {
+  final text = utf8.decode(file.readAsBytesSync(), allowMalformed: true);
+  return text.contains('%PDF') || text.contains('Marsch');
+});

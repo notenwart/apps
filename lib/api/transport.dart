@@ -60,6 +60,17 @@ class Refused implements Exception {
   String toString() => 'Refused: $status ${code ?? ''}';
 }
 
+/// Takes a file as it comes, piece by piece.
+abstract interface class Receiver {
+  Future<void> take(List<int> piece);
+
+  /// All of it came. It is on the disk when this is done.
+  Future<void> finish();
+
+  /// It did not come as a whole: nothing of it is left.
+  Future<void> giveUp();
+}
+
 class Transport {
   Transport(this.server, {this.token}) {
     _client
@@ -109,32 +120,37 @@ class Transport {
     await answer.drain<void>().timeout(patience);
   });
 
-  /// Asks for a file and writes it to [to]. If anything goes wrong, nothing is left there.
+  /// Asks for a file and hands it to what [to] makes once it comes. If anything goes wrong, nothing is left there.
   Future<void> file(
     String method,
     String path, {
     Map<String, Object?> query = const {},
     required String media,
-    required File to,
+    required Future<Receiver> Function() to,
   }) => _guarded(() async {
     final answer = await _send(method, path, query, null);
     if (answer.headers.contentType?.mimeType != media) {
       throw await _drop(answer, const NoAnswer(Trouble.stranger));
     }
-    final out = await to.open(mode: FileMode.write);
+    final Receiver out;
+    try {
+      out = await to();
+    } on Object {
+      unawaited(answer.listen(null).cancel());
+      rethrow;
+    }
     var whole = false;
     try {
       var size = 0;
       await for (final piece in answer.timeout(patience)) {
         size += piece.length;
         if (size > _largestFile) throw const NoAnswer(Trouble.stranger, 'too large');
-        await out.writeFrom(piece);
+        await out.take(piece);
       }
-      await out.flush();
+      await out.finish();
       whole = true;
     } finally {
-      await out.close();
-      if (!whole) await to.delete();
+      if (!whole) await out.giveUp();
     }
   });
 

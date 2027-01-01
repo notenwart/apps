@@ -11,6 +11,7 @@ import '../app/model.dart';
 import '../app/pieces.dart';
 import '../app/score.dart';
 import '../app/screen.dart';
+import '../app/sealed.dart';
 import '../app/words.dart';
 import '../l10n/texts.dart';
 import 'notice.dart';
@@ -124,7 +125,17 @@ class _PlayerPageState extends State<PlayerPage> {
     try {
       part = await widget.model.open(_now.part);
       if (opening != _opening) return await part.close();
-      final score = await Score.open(part.path);
+      Score score;
+      try {
+        score = await Score.open(part.file);
+      } on Unsealable {
+        // What the device has is damaged: once more, from the server.
+        await part.close();
+        await widget.model.damaged(_now.part);
+        if (opening != _opening) return;
+        part = await widget.model.open(_now.part);
+        score = await Score.open(part.file);
+      }
       if (opening != _opening) {
         score.close();
         return await part.close();

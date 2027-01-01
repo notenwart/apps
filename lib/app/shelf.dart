@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../api/api.g.dart';
 import '../api/transport.dart';
+import 'sealed.dart';
 
 /// What was on the shelf when the server was last reached.
 class ShelfList {
@@ -28,17 +29,18 @@ class ShelfGone implements Exception {
 ///
 /// Each account of each server has a folder of its own below `accounts/`:
 ///
-///     keep.json                   the ensembles chosen
-///     music.json                  what they play, as the server last said it
-///     parts/<part>_<version>.pdf  the parts, each in one version
-///     open/                       parts that are only being looked at; emptied at every start
+///     keep.json                      the ensembles chosen, by id
+///     music.sealed                   what they play, as the server last said it
+///     parts/<part>_<version>.sealed  the PDFs of the parts, each in one version
+///     open/                          parts that are only being looked at; emptied at every start
 ///
-/// The files are as readable as the person's other files. Ids that become names of files come from the server, so they are
+/// All but the choice is sealed with the key of the login, and never lies there readable, not even for a moment. Ids that become names of files come from the server, so they are
 /// checked first. What changes the folder waits for what changed it before, and nothing is written once it was [clear]ed.
 class Shelf {
-  Shelf._(this._folder);
+  Shelf._(this._folder, this._key);
 
   final Directory _folder;
+  final String _key;
 
   /// The ensembles whose parts are kept, by id.
   Set<String> get chosen => Set.unmodifiable(_chosen);
@@ -64,11 +66,13 @@ class Shelf {
     return '${Uri.encodeComponent(server.toString()).replaceAll('*', '%2A')}_$account';
   }
 
-  /// Opens the shelf of an account below [root], and throws away those of all others: the device keeps one account's parts.
-  static Future<Shelf> open(Directory root, Uri server, String account) async {
+  /// Opens the shelf of an account below [root] with the key of its login, and throws away those of all others: the device
+  /// keeps one account's parts. What an early version of the app kept readable is sealed; what does not open with the key is
+  /// of no use, goes, and is fetched again.
+  static Future<Shelf> open(Directory root, Uri server, String account, {required String key}) async {
     final name = _name(server, account);
     await _removeAllBut(root, name);
-    final shelf = Shelf._(Directory(_join(root.path, 'accounts', name)));
+    final shelf = Shelf._(Directory(_join(root.path, 'accounts', name)), key);
     await shelf._load();
     return shelf;
   }
@@ -79,7 +83,7 @@ class Shelf {
   /// Throws away the parts of everyone below [root], but not what they chose: for a start without anyone signed in.
   static Future<void> clearAll(Directory root) async {
     await for (final folder in _folders(root)) {
-      await Shelf._(folder).clear();
+      await Shelf._(folder, '').clear();
     }
   }
 
@@ -101,11 +105,19 @@ class Shelf {
       [first, ?second, ?third].join(Platform.pathSeparator);
 
   File get _keepFile => File(_join(_folder.path, 'keep.json'));
-  File get _listFile => File(_join(_folder.path, 'music.json'));
+  File get _listFile => File(_join(_folder.path, 'music.sealed'));
+
+  /// The list as an early version kept it, readable.
+  File get _readableList => File(_join(_folder.path, 'music.json'));
   Directory get _partsFolder => Directory(_join(_folder.path, 'parts'));
   Directory get _openFolder => Directory(_join(_folder.path, 'open'));
 
-  File _partFile(String part, int version) => File(_join(_partsFolder.path, '${part}_$version.pdf'));
+  File _partFile(String part, int version) => File(_join(_partsFolder.path, '${part}_$version.sealed'));
+
+  SealedFile _sealedList(File file) => SealedFile(file, about: 'music', key: _key);
+
+  SealedFile _sealedPart(File file, String part, int version) =>
+      SealedFile(file, about: 'part $part $version', key: _key);
 
   static int versionOf(MyPart part) => part.updatedAt.microsecondsSinceEpoch;
 
@@ -113,12 +125,18 @@ class Shelf {
     await _partsFolder.create(recursive: true);
     if (await _openFolder.exists()) await _openFolder.delete(recursive: true);
     if (await _json(_keepFile) case {'ensembles': final List<Object?> ensembles}) _chosen = {...ensembles.cast()};
+    await _sealReadable();
+    if (!await _listFile.exists()) return _startAnew();
+    final Object? list;
     try {
-      if (await _json(_listFile) case {
-        'library': final String library,
-        'at': final String at,
-        'music': final List<Object?> music,
-      }) {
+      list = jsonDecode(utf8.decode(await Sealing.instance.read(_sealedList(_listFile))));
+    } on Unsealable {
+      return _startAnew();
+    } on FormatException {
+      return _loadParts();
+    }
+    try {
+      if (list case {'library': final String library, 'at': final String at, 'music': final List<Object?> music}) {
         _list = ShelfList(
           library: library,
           at: DateTime.parse(at),
@@ -128,7 +146,58 @@ class Shelf {
     } on Object {
       // Written by another version of the app: the server says it again.
     }
+    await _loadParts();
+  }
+
+  /// The list is written before the first part comes: without one that opens, the key is not the one of the parts either.
+  Future<void> _startAnew() async {
+    await _throwAway(_partsFolder);
+    await _throwAway(_listFile);
+    await _partsFolder.create(recursive: true);
+  }
+
+  /// Seals what an early version of the app kept readable. What cannot be sealed – the disk is full, say – goes all the same,
+  /// and is fetched again. The list comes first, so that the parts are of use wherever this is cut off.
+  Future<void> _sealReadable() async {
+    if (await _readableList.exists()) {
+      await _seal(_readableList, _listFile, _sealedList);
+    }
     final name = RegExp(r'^(.{36})_(\d+)\.pdf$');
+    for (final file in await _partsFolder.list(followLinks: false).toList()) {
+      final match = name.firstMatch(file.uri.pathSegments.last);
+      if (file is! File || match == null || !_id.hasMatch(match[1]!)) continue;
+      final (part, version) = (match[1]!, int.parse(match[2]!));
+      await _seal(file, _partFile(part, version), (file) => _sealedPart(file, part, version));
+    }
+  }
+
+  static Future<void> _seal(File readable, File to, SealedFile Function(File) as) async {
+    try {
+      final beside = File('${to.path}.new');
+      await _writeSealed(as(beside), readable.openRead());
+      await beside.rename(to.path);
+    } on FileSystemException {
+      // Said above.
+    }
+    await readable.delete();
+  }
+
+  static Future<void> _writeSealed(SealedFile to, Stream<List<int>> content) async {
+    final out = await Sealing.instance.create(to);
+    var whole = false;
+    try {
+      await for (final piece in content) {
+        await out.take(piece);
+      }
+      await out.finish();
+      whole = true;
+    } finally {
+      if (!whole) await out.giveUp();
+    }
+  }
+
+  Future<void> _loadParts() async {
+    final name = RegExp(r'^(.{36})_(\d+)\.sealed$');
     for (final file in await _partsFolder.list(followLinks: false).toList()) {
       final match = name.firstMatch(file.uri.pathSegments.last);
       if (match == null || !_id.hasMatch(match[1]!)) {
@@ -187,19 +256,19 @@ class Shelf {
   }
 
   /// The file of a part that is here, `null` if it is not.
-  String? path(MyPart part) => switch (_parts[part.id]) {
-    final version? => _partFile(part.id, version).path,
+  SealedFile? file(MyPart part) => switch (_parts[part.id]) {
+    final version? => _sealedPart(_partFile(part.id, version), part.id, version),
     null => null,
   };
 
   /// Brings the shelf to what the server says: first what is not one's own any more goes, then what is new or changed is
-  /// fetched, one after the other. [fetch] writes a part's PDF to a file. Returns the parts that are still missing because the
+  /// fetched, one after the other. [fetch] hands a part's PDF to what takes it. Returns the parts that are still missing because the
   /// server does not have them ready; stops at the first [NoAnswer], with everything until then in place. [at] is when the
   /// server said so, if not now.
   Future<int> update({
     required String library,
     required List<MyEnsemble> music,
-    required Future<void> Function(MyPart part, File to) fetch,
+    required Future<void> Function(MyPart part, Future<Receiver> Function() to) fetch,
     void Function(int done, int all)? progress,
     DateTime? at,
   }) async {
@@ -223,11 +292,14 @@ class Shelf {
         if (!wanted.containsKey(part)) await _drop(part);
       }
       final list = ShelfList(library: library, at: at ?? DateTime.now(), music: kept);
-      await _write(_listFile, {
+      final json = jsonEncode({
         'library': library,
         'at': list.at.toUtc().toIso8601String(),
         'music': [for (final one in kept) one.toJson()],
       });
+      final beside = File('${_listFile.path}.new');
+      await _writeSealed(_sealedList(beside), Stream.value(utf8.encode(json)));
+      await beside.rename(_listFile.path);
       _list = list;
     }, since: clearing);
     final missing = [
@@ -240,7 +312,7 @@ class Shelf {
       progress?.call(i, missing.length);
       final beside = File('${_partFile(part.id, versionOf(part)).path}.new');
       try {
-        await fetch(part, beside);
+        await fetch(part, () => Sealing.instance.create(_sealedPart(beside, part.id, versionOf(part))));
       } on Refused catch (refused) {
         if (refused.signedOut) rethrow;
         if (refused.certain && (refused.status == 403 || refused.status == 404)) {
@@ -294,15 +366,23 @@ class Shelf {
 
   int _opened = 0;
 
+  /// Lets go of a part that turned out to be damaged, so that it is fetched again.
+  Future<void> letGo(MyPart part) => _inTurn(() async {
+    // It is not taken for one that is here, also if the system does not let it go.
+    final version = _parts.remove(part.id);
+    if (version != null) await _delete(_partFile(part.id, version));
+  });
+
   /// A file for a part that is only looked at: whoever asked for it deletes it, or the next start does.
-  Future<File> passing(MyPart part) => _inTurn(() async {
+  Future<SealedFile> passing(MyPart part) => _inTurn(() async {
     await _openFolder.create(recursive: true);
-    return File(_join(_openFolder.path, '${_checked(part.id)}_${_opened++}.pdf'));
+    final file = File(_join(_openFolder.path, '${_checked(part.id)}_${_opened++}.sealed'));
+    return _sealedPart(file, part.id, versionOf(part));
   });
 
   /// Throws away the parts and the list. What was chosen stays, so that the same account finds its parts again.
   Future<void> clear() => _gone(() async {
-    for (final entry in [_partsFolder, _openFolder, _listFile, File('${_listFile.path}.new')]) {
+    for (final entry in [_partsFolder, _openFolder, _listFile, File('${_listFile.path}.new'), _readableList]) {
       await _throwAway(entry);
     }
     await _partsFolder.create(recursive: true);

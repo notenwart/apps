@@ -8,6 +8,7 @@ import '../api/api.g.dart';
 import '../api/sessions.dart';
 import '../api/transport.dart';
 import 'login.dart';
+import 'sealed.dart';
 import 'shelf.dart';
 
 /// Why the page for signing in is shown, if there is more to say than that nobody is signed in.
@@ -42,17 +43,18 @@ class SignInStopped implements Exception {
 
 /// A part that can be read now. [close] lets go of a file that was only fetched to be looked at.
 class OpenPart {
-  const OpenPart(this.path, {this.old = false, this._passing});
+  const OpenPart(this.file, {this.old = false, this._passing = false});
 
-  final String path;
+  final SealedFile file;
 
   /// An older version: the server has a newer one, but cannot be reached.
   final bool old;
-  final File? _passing;
+  final bool _passing;
 
   Future<void> close() async {
+    if (!_passing) return;
     try {
-      await _passing?.delete();
+      await file.file.delete();
     } on FileSystemException {
       // The next start tries again.
     }
@@ -121,7 +123,7 @@ class AppModel extends ChangeNotifier {
     farewell = null;
     _changed();
     try {
-      final login = await Login.read();
+      var login = await Login.read();
       if (login == null) {
         await Shelf.removeAll(root);
       } else if (login.token == null) {
@@ -129,6 +131,11 @@ class AppModel extends ChangeNotifier {
         before = login;
         farewell = Farewell.ended;
       } else {
+        if (login.key == null) {
+          // Of an early version of the app, which kept the parts readable. First the key is safe, then they are sealed.
+          login = login.withKey(await Sealing.instance.newKey());
+          await login.keep();
+        }
         await _begin(login);
       }
     } on Object {
@@ -141,7 +148,7 @@ class AppModel extends ChangeNotifier {
   }
 
   Future<void> _begin(Login login) async {
-    final shelf = await Shelf.open(root, login.server, login.account);
+    final shelf = await Shelf.open(root, login.server, login.account, key: login.key!);
     _session = _Session(login, shelf);
     before = null;
     farewell = null;
@@ -197,7 +204,10 @@ class AppModel extends ChangeNotifier {
           Needs.setUp => throw const SignInStopped(Unfit.setUp),
         };
         if (!passed) return false;
-        await _take(Login.of(server, session));
+        // Signing in anew before the time is over: the parts stay, and so does their key.
+        final same = login?.server == server && login?.account == session.account;
+        final key = (same ? login?.key : null) ?? await Sealing.instance.newKey();
+        await _take(Login.of(server, session, key: key));
         return taken = true;
       } finally {
         if (!taken) await _end(sessions);
@@ -226,7 +236,6 @@ class AppModel extends ChangeNotifier {
     } on Object {
       throw const SignInStopped(Unfit.keyStore);
     }
-    // Signing in anew before the time is over: the parts stay where they are.
     final last = _session;
     if (last != null && last.login.server == login.server && last.login.account == login.account) {
       _session = _Session(login, last.shelf);
@@ -421,13 +430,13 @@ class AppModel extends ChangeNotifier {
     final session = _session;
     if (session == null) throw const Refused(401);
     final shelf = session.shelf;
-    if (shelf.has(part)) return OpenPart(shelf.path(part)!);
-    final File file;
+    if (shelf.has(part)) return OpenPart(shelf.file(part)!);
+    final SealedFile file;
     try {
       file = await shelf.passing(part);
-      await session.api.partFile(part: part.id, to: file);
+      await session.api.partFile(part: part.id, to: () => Sealing.instance.create(file));
     } on NoAnswer {
-      if (shelf.path(part) case final path?) return OpenPart(path, old: true);
+      if (shelf.file(part) case final kept?) return OpenPart(kept, old: true);
       rethrow;
     } on Refused catch (refused) {
       if (refused.signedOut) {
@@ -438,13 +447,26 @@ class AppModel extends ChangeNotifier {
       }
       rethrow;
     }
-    final open = OpenPart(file.path, passing: file);
+    final open = OpenPart(file, passing: true);
     if (shelf != _session?.shelf) {
       // Signed out while it came.
       await open.close();
       throw const ShelfGone();
     }
     return open;
+  }
+
+  /// A part that was kept does not open any more: it goes, and comes again from the server as soon as there is a connection.
+  Future<void> damaged(MyPart part) async {
+    try {
+      await _session?.shelf.letGo(part);
+    } on ShelfGone {
+      return;
+    } on FileSystemException {
+      // The next start tries again.
+    }
+    _changed();
+    unawaited(refresh());
   }
 
   @override

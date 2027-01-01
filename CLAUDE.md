@@ -47,9 +47,16 @@ The rules every falkOSS project follows are in
   finds nobody signed in and throws the rest away.
 - **The shelf works in turn** (`lib/app/shelf.dart`): what changes the folder waits for what changed it before, and work begun
   before a clearing writes nothing after it. Ids become names of files, so they are checked first.
+- **One native library**, `rust/` (`notenwart_bridge`), on kernoid's `kernoid_bridge` as its program `notenwart`; hence
+  `rust_builder/` instead of `kernoid_native`, whose Java key store it has a copy of. Its `Cargo.lock` has nothing but what
+  kernoid's own has: keep it so, and the licences stay those that come with `kernoid_bridge`.
+- **Nothing readable on the disk:** downloads go through a `Receiver` that seals them piece by piece (`lib/app/sealed.dart`),
+  PDFs are opened in memory. Each file is bound to what it is. The format `NWS1` is pinned by `rust/tests/sealed.hex`.
+- **The key is part of the login**: new with each sign-in, kept if the same person signs in again before the end, gone with
+  the session. If the list does not open with it, no part will: all of them go and are fetched again.
 - **`_KitTexts`** (`lib/app/app.dart`): the kit has no Polish; its words are English there.
 - **The kit's packages** name each other by path: `pubspec.yaml` names all of them again in `dependency_overrides`. Raise the
-  tag everywhere at once.
+  tag everywhere at once, also in `rust/Cargo.toml` and `rust_builder/pubspec.yaml`.
 - **`NOTENWART_TEST`** gives the integration test a login of its own in the key store. Never run the test without it: it signs
   out. `tool/try.dart` sets it.
 - macOS slows down an app whose window is covered; the integration test holds `PlayingScreen.stayOn` against that.
@@ -57,8 +64,9 @@ The rules every falkOSS project follows are in
 ## Checks
 
 ```sh
-dart format --output=none --set-exit-if-changed lib integration_test test tool
+dart format --output=none --set-exit-if-changed lib integration_test test tool rust_builder/hook
 flutter analyze && flutter test
+(cd rust && cargo fmt --check && cargo clippy --all-targets && cargo test)
 dart run tool/generate.dart && flutter gen-l10n && git diff --exit-code lib/api lib/l10n
 reuse lint
 ```
@@ -68,8 +76,8 @@ part of CI; run it before a release.
 
 ## Releases
 
-1. In one commit: the version in `pubspec.yaml` and `lib/app/version.dart`, and the changelog's `[Unreleased]` renamed to
-   `[X.Y.Z] – YYYY-MM-DD`. The first two places are notenwart's. `scripts/release-check.sh X.Y.Z` says what is missing.
+1. In one commit: the version in `pubspec.yaml`, `lib/app/version.dart`, `rust/` and `rust_builder/`, and the changelog's
+   `[Unreleased]` renamed to `[X.Y.Z] – YYYY-MM-DD`. The first two places are notenwart's. `scripts/release-check.sh X.Y.Z` says what is missing.
 2. Push it to main and let CI pass; then tag it `vX.Y.Z` and push the tag.
 3. `.github/workflows/release.yml` builds for macOS, Windows and Linux, waits once for a maintainer's approval, and makes the
    release on GitHub.

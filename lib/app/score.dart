@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: MIT
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:kernoid_bridge/kernoid_bridge.dart';
 
+import 'sealed.dart';
+
 /// A PDF that is open. Behind it is kernoid's reader (hayro, in Rust); tests put their own there.
 abstract class Score {
-  /// Opens a file. Throws a [PdfError].
-  static Future<Score> Function(String path) open = _HayroScore.open;
+  /// Opens a file, without it ever being readable on the disk. Throws a [PdfError], [Unsealable], or a
+  /// [FileSystemException].
+  static Future<Score> Function(SealedFile file) open = _HayroScore.open;
 
   /// Each page's size in points.
   List<ui.Size> get pages;
@@ -30,34 +34,67 @@ class DrawnPage {
 }
 
 class _HayroScore implements Score {
-  _HayroScore(this._file) : pages = _sizes(_file.sizes());
+  _HayroScore(this._id, this.pages);
 
-  static Future<Score> open(String path) async {
+  static Future<Score> open(SealedFile file) async {
     returnLargeMemoryAtOnce();
-    return _HayroScore(await PdfFile.open(path: path));
+    final score = jsonDecode(utf8.decode(await askNative('open', file.place))) as Map<String, Object?>;
+    final sizes = [for (final one in score['sizes']! as List<Object?>) (one! as num).toDouble()];
+    return _HayroScore(score['id']! as int, [
+      for (var i = 0; i + 1 < sizes.length; i += 2) ui.Size(sizes[i], sizes[i + 1]),
+    ]);
   }
 
-  static List<ui.Size> _sizes(Float32List sizes) => [
-    for (var i = 0; i + 1 < sizes.length; i += 2) ui.Size(sizes[i], sizes[i + 1]),
-  ];
-
-  final PdfFile _file;
+  final int _id;
 
   @override
   final List<ui.Size> pages;
 
   @override
   Future<DrawnPage> draw(int page, int width) async {
-    final picture = await _file.draw(page: page, width: width);
-    final incomplete = picture.missingFonts || picture.missingImages || picture.missingParts;
-    return DrawnPage(await picture.toImage(), incomplete: incomplete);
+    final answer = await askNative('draw', {'id': _id, 'page': page, 'width': width});
+    final picture = _HayroPicture(jsonDecode(utf8.decode(answer)) as Map<String, Object?>);
+    return DrawnPage(await picture.toImage(), incomplete: picture.missingParts);
   }
 
   @override
   void close() {
-    _file.close();
-    _file.dispose();
-    unawaited(returnFreedMemory());
+    unawaited(askNative('close', {'id': _id}).whenComplete(returnFreedMemory));
+  }
+}
+
+/// A picture whose pixels lie in the native library until it is disposed of: kernoid's `toImage` reads them there.
+class _HayroPicture implements PdfPicture {
+  _HayroPicture(Map<String, Object?> json)
+    : _id = json['id']! as int,
+      address = json['address']! as int,
+      width = json['width']! as int,
+      height = json['height']! as int,
+      missingParts = json['incomplete']! as bool;
+
+  final int _id;
+
+  @override
+  final int address;
+  @override
+  final int width;
+  @override
+  final int height;
+  @override
+  final bool missingParts;
+  @override
+  bool get missingFonts => false;
+  @override
+  bool get missingImages => false;
+
+  @override
+  bool isDisposed = false;
+
+  @override
+  void dispose() {
+    if (isDisposed) return;
+    isDisposed = true;
+    unawaited(askNative('free', {'id': _id}));
   }
 }
 

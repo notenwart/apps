@@ -15,7 +15,7 @@ dependencies:
     sdk: flutter
   intl: any
   # kernoid's app kit (MIT), from kernoid/kernoid at a release: the design system, the shared texts, the system's key store,
-  # and the Rust side that draws PDFs (hayro), which kernoid_native builds into the app. kernoid's shell and account are
+  # and the Rust side with the reader of PDFs (hayro), which notenwart_bridge builds into the app. kernoid's shell and account are
   # not used: they sign in to a kernoid by itself, not to a program with kernoid in it.
   kernoid_bridge:
     git:
@@ -27,11 +27,6 @@ dependencies:
       url: https://github.com/kernoid/kernoid
       ref: v0.13.3
       path: kit/flutter/kernoid_l10n
-  kernoid_native:
-    git:
-      url: https://github.com/kernoid/kernoid
-      ref: v0.13.3
-      path: kit/flutter/kernoid_native
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
@@ -42,6 +37,9 @@ dependencies:
       url: https://github.com/kernoid/kernoid
       ref: v0.13.3
       path: kit/flutter/kernoid_ui
+  # The native library: kernoid's with notenwart's sealed shelf in it (rust/).
+  notenwart_bridge:
+    path: rust_builder
   path_provider: ^2.1.6
 
 dev_dependencies:
@@ -63,11 +61,6 @@ dependency_overrides:
       url: https://github.com/kernoid/kernoid
       ref: v0.13.3
       path: kit/flutter/kernoid_l10n
-  kernoid_native:
-    git:
-      url: https://github.com/kernoid/kernoid
-      ref: v0.13.3
-      path: kit/flutter/kernoid_native
   kernoid_sdk:
     git:
       url: https://github.com/kernoid/kernoid
