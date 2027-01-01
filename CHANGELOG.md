@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.2.2] – 2027-01-01
+## [0.2.2] – 2027-01-02
 
 The first version with packages to download: for macOS, Windows, Linux and Android. It belongs to notenwart 0.2.x and was tried
 against notenwart 0.2.2. What the app does is in the
