@@ -52,6 +52,8 @@ The rules every falkOSS project follows are in
   kernoid's own has: keep it so, and the licences stay those that come with `kernoid_bridge`.
 - **Nothing readable on the disk:** downloads go through a `Receiver` that seals them piece by piece (`lib/app/sealed.dart`),
   PDFs are opened in memory. Each file is bound to what it is. The format `NWS1` is pinned by `rust/tests/sealed.hex`.
+- **Markings come after the parts** and have a version of their own (`marked_at`), so that a new stroke does not fetch a PDF.
+  If they do not come, the music is shown all the same, and the page says so.
 - **The key is part of the login**: new with each sign-in, kept if the same person signs in again before the end, gone with
   the session. If the list does not open with it, no part will: all of them go and are fetched again.
 - **`_KitTexts`** (`lib/app/app.dart`): the kit has no Polish; its words are English there.

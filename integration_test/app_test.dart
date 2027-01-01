@@ -19,8 +19,10 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kernoid_bridge/kernoid_bridge.dart';
 import 'package:kernoid_shell/app/appearance.dart';
 import 'package:kernoid_ui/ui.dart';
+import 'package:notenwart/api/api.g.dart';
 import 'package:notenwart/app/app.dart';
 import 'package:notenwart/app/login.dart';
+import 'package:notenwart/app/markings.dart';
 import 'package:notenwart/app/model.dart';
 import 'package:notenwart/app/screen.dart';
 
@@ -109,14 +111,23 @@ void main() {
     await loadKernoid(library: 'notenwart_bridge');
     await Login.forget();
     final root = Directory.systemTemp.createTempSync('notenwart-app-');
-    List<File> parts() => [
+    List<File> files(String path) => [
       for (final entry in root.listSync(recursive: true))
-        if (entry is File && RegExp(r'^[0-9a-f-]{36}_').hasMatch(entry.uri.pathSegments.last)) entry,
+        if (entry is File && RegExp(path).hasMatch(entry.path)) entry,
     ];
+    List<File> parts() => files(r'/(parts|open)/[0-9a-f-]{36}_');
+    List<File> markings() => files(r'/markings/[0-9a-f-]{36}_');
+    List<Stroke> strokes() => switch (find.byKey(const ValueKey('markings-0')).evaluate().firstOrNull?.widget) {
+      CustomPaint(foregroundPainter: final MarkingsPainter painter) => painter.strokes,
+      _ => const [],
+    };
     // Neither a PDF nor a list: everything is sealed but the choice, which has ids alone.
     bool readable() => root.listSync(recursive: true).whereType<File>().any((file) {
       final bytes = latin1.decode(file.readAsBytesSync());
-      return bytes.contains('%PDF') || bytes.contains('"title"') || bytes.contains('/Type');
+      return bytes.contains('%PDF') ||
+          bytes.contains('"title"') ||
+          bytes.contains('"points"') ||
+          bytes.contains('/Type');
     });
 
     // A test that was stopped may have left them outside.
@@ -184,6 +195,14 @@ void main() {
             for (final part in work.parts) part.id,
       };
       await until(tester, () => parts().length == own.length, 'every part on the device');
+      final marked = {
+        for (final one in model.music!)
+          for (final work in one.works)
+            for (final part in work.parts)
+              if (part.markedAt != null) part.id,
+      };
+      expect(marked, isNotEmpty, reason: 'the rehearsal writes on a part');
+      await until(tester, () => markings().length == marked.length, 'what is written on them on the device');
       expect(readable(), isFalse, reason: 'what is kept is sealed');
       await picture(tester, '10-kept');
       // The rest in the other look and in another language, for the pictures.
@@ -203,12 +222,24 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await settle(tester);
 
+      // What is written on a part, without a connection, too, and without what the leaders wrote.
+      await tap(tester, key('part-${marked.first}').first);
+      await until(tester, () => strokes().isNotEmpty, 'what is written on the part');
+      await picture(tester, '12a-markings');
+      final all = strokes().length;
+      await tap(tester, key('leaders'));
+      await settle(tester);
+      expect(strokes().length, inExclusiveRange(0, all), reason: 'one\'s own stay');
+      await picture(tester, '12b-own-markings');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(tester);
+
       // Taken out of the ensemble: the parts go with the next look at the server.
       wire.down = false;
       await ensemble.takeOut();
       try {
         await model.refresh();
-        await until(tester, () => parts().isEmpty, 'that parts go with the access');
+        await until(tester, () => parts().isEmpty && markings().isEmpty, 'that parts go with the access');
         await picture(tester, '13-taken-out');
       } finally {
         await ensemble.putBack();
@@ -220,7 +251,7 @@ void main() {
       await _endSessions(server, settings);
       await model.refresh();
       await until(tester, () => shows(key('sign-in')), 'the page to sign in, after the end of the session');
-      await until(tester, () => parts().isEmpty, 'that parts go with the session');
+      await until(tester, () => parts().isEmpty && markings().isEmpty, 'that parts go with the session');
       await picture(tester, '14-session-ended');
       await tester.enterText(key('password'), settings['password']! as String);
       await tap(tester, key('sign-in'));
@@ -235,7 +266,7 @@ void main() {
       await tap(tester, find.byType(KButton).last);
       await until(tester, () => shows(key('sign-in')), 'the page to sign in, after signing out');
       await tester.pump(const Duration(seconds: 1));
-      expect(parts(), isEmpty);
+      expect([...parts(), ...markings()], isEmpty);
       expect(await Login.read(), isNull);
       expect(Directory('${root.path}/accounts').listSync(), isEmpty);
       model.dispose();

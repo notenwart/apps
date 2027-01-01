@@ -13,7 +13,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// What the app asks notenwart for, by `operationId`.
-const used = ['status', 'music', 'part_file'];
+const used = ['status', 'music', 'part_file', 'markings'];
 
 void main(List<String> args) {
   final input = args.isNotEmpty ? args[0] : 'api/openapi.json';
@@ -112,6 +112,8 @@ $models''';
         return DartType('String', (json) => '$json as String', (value) => value);
       case 'integer':
         return DartType('int', (json) => '($json as num).toInt()', (value) => value);
+      case 'number':
+        return DartType('double', (json) => '($json as num).toDouble()', (value) => value);
       case 'boolean':
         return DartType('bool', (json) => '$json as bool', (value) => value);
       case 'array':
@@ -121,6 +123,19 @@ $models''';
           'List<${item.name}>',
           (json) => '[for (final e in $json as List<Object?>) ${item.read('e')}]',
           (value) => item.write('e') == 'e' ? value : '[for (final e in $value) ${item.write('e')}]',
+        );
+      // A map by number: JSON has its keys as text.
+      case 'object'
+          when schema['properties'] == null &&
+              schema['additionalProperties'] is Map &&
+              (schema['propertyNames'] as Map?)?['type'] == 'integer':
+        final item = type(schema['additionalProperties'] as Map<String, Object?>, '$where{}');
+        if (item.nullable) unsupported(where, schema);
+        return DartType(
+          'Map<int, ${item.name}>',
+          (json) =>
+              '{for (final e in ($json as Map<String, Object?>).entries) int.parse(e.key): ${item.read('e.value')}}',
+          (value) => '{for (final e in $value.entries) \'\${e.key}\': ${item.write('e.value')}}',
         );
     }
     unsupported(where, schema);

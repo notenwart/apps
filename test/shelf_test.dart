@@ -16,21 +16,34 @@ void main() {
   late Directory root;
   late Shelf shelf;
   late FakeSealing sealing;
+
+  // Asked for what is written on which parts.
+  final asked = <String>[];
+  Exception? noMarkings;
+
   Future<Shelf> open({String account = tim, String key = 'the key'}) => Shelf.open(root, server, account, key: key);
   setUp(() async {
     Sealing.instance = sealing = FakeSealing();
+    asked.clear();
+    noMarkings = null;
     root = Directory.systemTemp.createTempSync('notenwart-test-');
     shelf = await open();
   });
   tearDown(() => root.deleteSync(recursive: true));
 
   Future<void> fetch(MyPart part, Future<Receiver> Function() to) => put(to, '%PDF ${part.id}');
+  Future<List<LayerView>> fetchMarkings(MyPart part) async {
+    asked.add(part.id);
+    if (noMarkings case final no?) throw no;
+    return [for (final layer in someMarkings()) LayerView.fromJson(layer)];
+  }
+
   Future<String> content(MyPart part) async => utf8.decode(await sealing.read(shelf.file(part)!));
   Directory home() => Directory('${root.path}/accounts').listSync().single as Directory;
   Future<int> update(
     List<Map<String, Object?>> music, {
     Future<void> Function(MyPart, Future<Receiver> Function())? by,
-  }) => shelf.update(library: 'Notenschrank', music: read(music), fetch: by ?? fetch);
+  }) => shelf.update(library: 'Notenschrank', music: read(music), fetch: by ?? fetch, fetchMarkings: fetchMarkings);
   MyPart one(List<Map<String, Object?>> music) => read(music).first.works.first.parts.first;
 
   test('keeps the parts of the ensembles chosen, and no others', () async {
@@ -189,6 +202,84 @@ void main() {
       expect(shelf.list, isNull);
       expect(shelf.has(one(someMusic())), isTrue);
     }
+  });
+
+  List<Map<String, Object?>> marked(String? at) => [
+    ensemble(band, 'Blaskapelle', {'Marsch': part(march, marked: at), 'Abendlied': part(lake)}),
+  ];
+
+  test('keeps what is written on a part, sealed, and as current as the part', () async {
+    await shelf.choose(band, true);
+    final first = marked('2026-12-03T10:00:00Z');
+    await update(first);
+    await update(first);
+    expect(asked, [march]);
+    expect(readable(root), isFalse);
+    shelf = await open();
+    final kept = (await shelf.markings(one(first)))!;
+    expect(kept.layers.map((layer) => layer.name), [null, 'Blaskapelle']);
+    expect(kept.layers.last.pages[2]!.single.points, [
+      [0.1, 0.5],
+      [0.5, 0.5, 0.7],
+      [0.9, 0.5],
+    ]);
+    expect(kept.old, isFalse);
+
+    // Somebody wrote more: the old ones stay until the new ones are there.
+    final more = marked('2026-12-04T10:00:00Z');
+    noMarkings = const NoAnswer(Trouble.unreachable);
+    await expectLater(update(more), throwsA(isA<NoAnswer>()));
+    expect((await shelf.markings(one(more)))!.old, isTrue);
+    noMarkings = null;
+    await update(more);
+    expect((await shelf.markings(one(more)))!.old, isFalse);
+    expect(markingsIn(root), hasLength(1));
+
+    // Everything was rubbed out.
+    await update(marked(null));
+    expect(markingsIn(root), isEmpty);
+    expect(await shelf.markings(one(marked(null))), isNull);
+  });
+
+  test('what is written on a part goes with the part, the choice and the session', () async {
+    final music = marked('2026-12-03T10:00:00Z');
+    for (final end in <Future<void> Function()>[
+      () => update([
+        ensemble(band, 'Blaskapelle', {'Abendlied': part(lake)}),
+      ]),
+      () async {
+        await shelf.choose(band, false);
+        await update(music);
+      },
+      () => shelf.clear(),
+      () => shelf.remove(),
+      () async => shelf = await open(key: 'another key'),
+    ]) {
+      shelf = await open();
+      await shelf.choose(band, true);
+      await update(music);
+      expect(markingsIn(root), hasLength(1));
+      await end();
+      expect(markingsIn(root), isEmpty);
+    }
+  });
+
+  test('markings that do not come do not hold up the parts, and damaged ones are let go of', () async {
+    await shelf.choose(band, true);
+    final music = marked('2026-12-03T10:00:00Z');
+    noMarkings = const Refused(429);
+    expect(await update(music), 1);
+    expect(partsIn(root), hasLength(2));
+    noMarkings = const Refused(404, code: 'unknown_part');
+    expect(await update(music), 0);
+    expect(await shelf.markings(one(music)), isNull);
+    noMarkings = null;
+    await update(music);
+    File('${home().path}/markings/${markingsIn(root).single}').writeAsStringSync('SEALED');
+    await expectLater(shelf.markings(one(music)), throwsA(isA<Unsealable>()));
+    expect(shelf.hasMarkings(one(music)), isFalse);
+    await update(music);
+    expect(shelf.hasMarkings(one(music)), isTrue);
   });
 
   group('what an early version kept readable', () {

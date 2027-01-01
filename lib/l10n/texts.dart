@@ -471,11 +471,29 @@ abstract class Texts {
   /// **'Something on this page cannot be shown. Please compare it with the printed part.'**
   String get incomplete;
 
-  /// No description provided for @marked.
+  /// No description provided for @noMarkings.
   ///
   /// In en, this message translates to:
-  /// **'This part has markings. The app does not show them yet; the browser does.'**
-  String get marked;
+  /// **'The markings on this part cannot be loaded right now.'**
+  String get noMarkings;
+
+  /// No description provided for @oldMarkings.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has newer markings, but cannot be reached.'**
+  String get oldMarkings;
+
+  /// No description provided for @showLeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Show leaders’ markings'**
+  String get showLeaders;
+
+  /// No description provided for @hideLeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide leaders’ markings'**
+  String get hideLeaders;
 
   /// No description provided for @partGone.
   ///

@@ -234,7 +234,16 @@ class TextsPl extends Texts {
   String get incomplete => 'Czegoś na tej stronie nie można wyświetlić. Porównaj ją z wydrukowanym głosem.';
 
   @override
-  String get marked => 'Ten głos ma adnotacje. Aplikacja jeszcze ich nie pokazuje, a przeglądarka tak.';
+  String get noMarkings => 'Adnotacji do tego głosu nie można teraz wczytać.';
+
+  @override
+  String get oldMarkings => 'Serwer ma nowsze adnotacje, ale jest nieosiągalny.';
+
+  @override
+  String get showLeaders => 'Pokaż adnotacje prowadzących';
+
+  @override
+  String get hideLeaders => 'Ukryj adnotacje prowadzących';
 
   @override
   String get partGone => 'Ten głos nie jest już dostępny dla tego konta.';

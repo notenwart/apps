@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../api/api.g.dart';
 import '../api/transport.dart';
+import 'markings.dart';
 import 'sealed.dart';
 
 /// What was on the shelf when the server was last reached.
@@ -32,6 +33,7 @@ class ShelfGone implements Exception {
 ///     keep.json                      the ensembles chosen, by id
 ///     music.sealed                   what they play, as the server last said it
 ///     parts/<part>_<version>.sealed  the PDFs of the parts, each in one version
+///     markings/<part>_<version>.sealed  what is written on them
 ///     open/                          parts that are only being looked at; emptied at every start
 ///
 /// All but the choice is sealed with the key of the login, and never lies there readable, not even for a moment. Ids that become names of files come from the server, so they are
@@ -52,6 +54,9 @@ class Shelf {
 
   /// The version of each part that is here, by the part's id.
   final _parts = <String, int>{};
+
+  /// The same of what is written on them.
+  final _marked = <String, int>{};
 
   /// Counts how often the shelf was cleared: work that began before does not go on.
   int _clearings = 0;
@@ -110,9 +115,15 @@ class Shelf {
   /// The list as an early version kept it, readable.
   File get _readableList => File(_join(_folder.path, 'music.json'));
   Directory get _partsFolder => Directory(_join(_folder.path, 'parts'));
+  Directory get _markingsFolder => Directory(_join(_folder.path, 'markings'));
   Directory get _openFolder => Directory(_join(_folder.path, 'open'));
 
   File _partFile(String part, int version) => File(_join(_partsFolder.path, '${part}_$version.sealed'));
+
+  File _markingsFile(String part, int version) => File(_join(_markingsFolder.path, '${part}_$version.sealed'));
+
+  SealedFile _sealedMarkings(File file, String part, int version) =>
+      SealedFile(file, about: 'markings $part $version', key: _key);
 
   SealedFile _sealedList(File file) => SealedFile(file, about: 'music', key: _key);
 
@@ -121,8 +132,12 @@ class Shelf {
 
   static int versionOf(MyPart part) => part.updatedAt.microsecondsSinceEpoch;
 
+  /// The version of what is written on a part that has something on it.
+  static int markingsOf(MyPart part) => part.markedAt!.microsecondsSinceEpoch;
+
   Future<void> _load() async {
     await _partsFolder.create(recursive: true);
+    await _markingsFolder.create(recursive: true);
     if (await _openFolder.exists()) await _openFolder.delete(recursive: true);
     if (await _json(_keepFile) case {'ensembles': final List<Object?> ensembles}) _chosen = {...ensembles.cast()};
     await _sealReadable();
@@ -133,7 +148,7 @@ class Shelf {
     } on Unsealable {
       return _startAnew();
     } on FormatException {
-      return _loadParts();
+      return _loadFiles();
     }
     try {
       if (list case {'library': final String library, 'at': final String at, 'music': final List<Object?> music}) {
@@ -146,14 +161,16 @@ class Shelf {
     } on Object {
       // Written by another version of the app: the server says it again.
     }
-    await _loadParts();
+    await _loadFiles();
   }
 
   /// The list is written before the first part comes: without one that opens, the key is not the one of the parts either.
   Future<void> _startAnew() async {
-    await _throwAway(_partsFolder);
-    await _throwAway(_listFile);
+    for (final entry in [_partsFolder, _markingsFolder, _listFile]) {
+      await _throwAway(entry);
+    }
     await _partsFolder.create(recursive: true);
+    await _markingsFolder.create(recursive: true);
   }
 
   /// Seals what an early version of the app kept readable. What cannot be sealed – the disk is full, say – goes all the same,
@@ -196,9 +213,18 @@ class Shelf {
     }
   }
 
-  Future<void> _loadParts() async {
+  Future<void> _loadFiles() async {
+    await _loadFolder(_partsFolder, _parts, _partFile);
+    await _loadFolder(_markingsFolder, _marked, _markingsFile);
+  }
+
+  static Future<void> _loadFolder(
+    Directory folder,
+    Map<String, int> versions,
+    File Function(String, int) fileOf,
+  ) async {
     final name = RegExp(r'^(.{36})_(\d+)\.sealed$');
-    for (final file in await _partsFolder.list(followLinks: false).toList()) {
+    for (final file in await folder.list(followLinks: false).toList()) {
       final match = name.firstMatch(file.uri.pathSegments.last);
       if (match == null || !_id.hasMatch(match[1]!)) {
         // Half a file, of a download that was cut off.
@@ -206,9 +232,9 @@ class Shelf {
         continue;
       }
       final version = int.parse(match[2]!);
-      final other = _parts[match[1]!];
-      if (other == null || other < version) _parts[match[1]!] = version;
-      if (other != null) await _partFile(match[1]!, other < version ? other : version).delete();
+      final other = versions[match[1]!];
+      if (other == null || other < version) versions[match[1]!] = version;
+      if (other != null) await fileOf(match[1]!, other < version ? other : version).delete();
     }
   }
 
@@ -262,13 +288,15 @@ class Shelf {
   };
 
   /// Brings the shelf to what the server says: first what is not one's own any more goes, then what is new or changed is
-  /// fetched, one after the other. [fetch] hands a part's PDF to what takes it. Returns the parts that are still missing because the
+  /// fetched, one after the other: every part, then what is written on them. [fetch] hands a part's PDF to what takes it,
+  /// [fetchMarkings] asks for what is written on it. Returns the parts that are still missing because the
   /// server does not have them ready; stops at the first [NoAnswer], with everything until then in place. [at] is when the
   /// server said so, if not now.
   Future<int> update({
     required String library,
     required List<MyEnsemble> music,
     required Future<void> Function(MyPart part, Future<Receiver> Function() to) fetch,
+    required Future<List<LayerView>> Function(MyPart part) fetchMarkings,
     void Function(int done, int all)? progress,
     DateTime? at,
   }) async {
@@ -288,8 +316,11 @@ class Shelf {
           for (final part in work.parts) _checked(part.id): part,
     };
     await _inTurn(() async {
-      for (final part in _parts.keys.toList()) {
+      for (final part in {..._parts.keys, ..._marked.keys}) {
         if (!wanted.containsKey(part)) await _drop(part);
+      }
+      for (final part in wanted.values) {
+        if (part.markedAt == null) await _dropMarkings(part.id);
       }
       final list = ShelfList(library: library, at: at ?? DateTime.now(), music: kept);
       final json = jsonEncode({
@@ -341,6 +372,32 @@ class Shelf {
       }
     }
     progress?.call(missing.length, missing.length);
+    for (final part in wanted.values) {
+      if (part.markedAt == null || hasMarkings(part)) continue;
+      current();
+      final List<LayerView> layers;
+      try {
+        layers = await fetchMarkings(part);
+      } on Refused catch (refused) {
+        if (refused.signedOut) rethrow;
+        if (refused.certain && (refused.status == 403 || refused.status == 404)) {
+          await _inTurn(() => _dropMarkings(part.id), since: clearing);
+        } else {
+          notReady++;
+        }
+        continue;
+      }
+      await _inTurn(() async {
+        if (!_chosen.any((id) => kept.any((one) => one.ensemble.id == id && _plays(one, part.id)))) return;
+        final (before, version) = (_marked[part.id], markingsOf(part));
+        final beside = File('${_markingsFile(part.id, version).path}.new');
+        final json = jsonEncode([for (final layer in layers) layer.toJson()]);
+        await _writeSealed(_sealedMarkings(beside, part.id, version), Stream.value(utf8.encode(json)));
+        await beside.rename(_markingsFile(part.id, version).path);
+        _marked[part.id] = version;
+        if (before != null && before != version) await _delete(_markingsFile(part.id, before));
+      }, since: clearing);
+    }
     return notReady;
   }
 
@@ -349,7 +406,35 @@ class Shelf {
 
   static String _checked(String id) => _id.hasMatch(id) ? id : throw const NoAnswer(Trouble.stranger, 'part');
 
+  /// Whether what is written on a part is here as the server has it now.
+  bool hasMarkings(MyPart part) => part.markedAt != null && _marked[part.id] == markingsOf(part);
+
+  /// What is written on a part as it is here, `null` if it is not. Throws [Unsealable] if it is damaged; then it is gone.
+  Future<Markings?> markings(MyPart part) => _inTurn(() async {
+    final version = _marked[part.id];
+    if (version == null) return null;
+    try {
+      final file = _sealedMarkings(_markingsFile(part.id, version), part.id, version);
+      final json = jsonDecode(utf8.decode(await Sealing.instance.read(file))) as List<Object?>;
+      return Markings([
+        for (final one in json) LayerView.fromJson(one! as Map<String, Object?>),
+      ], old: !hasMarkings(part));
+    } on Object {
+      // Damaged, or of another version of the app.
+      await _dropMarkings(part.id);
+      throw const Unsealable();
+    }
+  });
+
+  Future<void> _dropMarkings(String part) async {
+    final version = _marked[part];
+    if (version == null) return;
+    await _delete(_markingsFile(part, version));
+    _marked.remove(part);
+  }
+
   Future<void> _drop(String part) async {
+    await _dropMarkings(part);
     final version = _parts[part];
     if (version == null) return;
     await _delete(_partFile(part, version));
@@ -382,10 +467,18 @@ class Shelf {
 
   /// Throws away the parts and the list. What was chosen stays, so that the same account finds its parts again.
   Future<void> clear() => _gone(() async {
-    for (final entry in [_partsFolder, _openFolder, _listFile, File('${_listFile.path}.new'), _readableList]) {
+    for (final entry in [
+      _partsFolder,
+      _markingsFolder,
+      _openFolder,
+      _listFile,
+      File('${_listFile.path}.new'),
+      _readableList,
+    ]) {
       await _throwAway(entry);
     }
     await _partsFolder.create(recursive: true);
+    await _markingsFolder.create(recursive: true);
   });
 
   /// Throws away everything, also what was chosen.
@@ -411,6 +504,7 @@ class Shelf {
   Future<void> _gone(Future<void> Function() work) {
     _clearings++;
     _parts.clear();
+    _marked.clear();
     _list = null;
     return _inTurn(work);
   }

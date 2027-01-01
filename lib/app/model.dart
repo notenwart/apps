@@ -8,6 +8,7 @@ import '../api/api.g.dart';
 import '../api/sessions.dart';
 import '../api/transport.dart';
 import 'login.dart';
+import 'markings.dart';
 import 'sealed.dart';
 import 'shelf.dart';
 
@@ -362,6 +363,7 @@ class AppModel extends ChangeNotifier {
           library: library!,
           music: ensembles,
           fetch: (part, to) => session.api.partFile(part: part.id, to: to),
+          fetchMarkings: (part) => session.api.markings(part: part.id),
           progress: (done, all) {
             if (!current()) return;
             fetching = done < all ? (done, all) : null;
@@ -416,6 +418,7 @@ class AppModel extends ChangeNotifier {
           music: list.music,
           at: list.at,
           fetch: (_, _) => throw const NoAnswer(Trouble.unreachable),
+          fetchMarkings: (_) => throw const NoAnswer(Trouble.unreachable),
         );
       } on Exception {
         // The next refresh does it.
@@ -454,6 +457,29 @@ class AppModel extends ChangeNotifier {
       throw const ShelfGone();
     }
     return open;
+  }
+
+  /// What is written on a part: from the device if it is there as it is now, else from the server, else as the device has it.
+  /// `null` if there is nothing.
+  Future<Markings?> markings(MyPart part) async {
+    final session = _session;
+    if (session == null || part.markedAt == null) return null;
+    Markings? kept;
+    try {
+      kept = await session.shelf.markings(part);
+    } on Unsealable {
+      // It is fetched again.
+    }
+    if (kept != null && !kept.old) return kept;
+    try {
+      return Markings(await session.api.markings(part: part.id));
+    } on NoAnswer {
+      if (kept != null) return kept;
+      rethrow;
+    } on Refused catch (refused) {
+      if (refused.signedOut) await _sessionOver(session);
+      rethrow;
+    }
   }
 
   /// A part that was kept does not open any more: it goes, and comes again from the server as soon as there is a connection.

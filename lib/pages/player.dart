@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:kernoid_bridge/kernoid_bridge.dart' show PdfError;
 import 'package:kernoid_ui/ui.dart';
 
+import '../app/markings.dart';
 import '../app/model.dart';
 import '../app/pieces.dart';
 import '../app/score.dart';
@@ -42,6 +43,13 @@ class _PlayerPageState extends State<PlayerPage> {
   OpenPart? _part;
   PageStore? _pages;
   Object? _error;
+
+  /// What is written on the part, once it is there.
+  Markings? _markings;
+  bool _noMarkings = false;
+
+  /// Whether what the leaders wrote is shown, too.
+  bool _leaders = true;
 
   /// Counts what was opened: an answer for an earlier piece is let go of.
   int _opening = 0;
@@ -110,6 +118,8 @@ class _PlayerPageState extends State<PlayerPage> {
     _pages = null;
     unawaited(_part?.close());
     _part = null;
+    _markings = null;
+    _noMarkings = false;
   }
 
   /// Opens the current piece, at its last page when one comes from behind.
@@ -150,6 +160,7 @@ class _PlayerPageState extends State<PlayerPage> {
         _page = atEnd ? score.pages.length - 1 : 0;
       });
       _hideSoon();
+      unawaited(_readMarkings(opening));
     } catch (error) {
       if (part != null && part != _part) await part.close();
       if (opening == _opening && mounted) {
@@ -159,6 +170,24 @@ class _PlayerPageState extends State<PlayerPage> {
         });
       }
     }
+  }
+
+  /// The music does not wait for what is written on it.
+  Future<void> _readMarkings(int opening) async {
+    Markings? markings;
+    var failed = false;
+    try {
+      markings = await widget.model.markings(_now.part);
+    } on Object {
+      failed = true;
+    }
+    if (opening != _opening || !mounted) return;
+    setState(() {
+      _markings = markings;
+      _noMarkings = failed;
+    });
+    // So that it is seen that something is missing.
+    if (failed) _show();
   }
 
   void _resetZoom() => _zoom.value = Matrix4.identity();
@@ -416,11 +445,18 @@ class _PlayerPageState extends State<PlayerPage> {
       child: ColoredBox(
         color: const Color(0xFFFFFFFF),
         child: picture != null
-            ? RawImage(
-                key: ValueKey('page-$page'),
-                image: picture.image,
-                fit: BoxFit.fill,
-                filterQuality: FilterQuality.medium,
+            ? CustomPaint(
+                key: ValueKey('markings-$page'),
+                foregroundPainter: switch (_markings) {
+                  final markings? => MarkingsPainter(markings.on(page, leaders: _leaders)),
+                  null => null,
+                },
+                child: RawImage(
+                  key: ValueKey('page-$page'),
+                  image: picture.image,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.medium,
+                ),
               )
             : pages.error(page) != null
             ? Center(
@@ -469,6 +505,14 @@ class _PlayerPageState extends State<PlayerPage> {
                 ],
               ),
               actions: [
+                if (_markings?.byLeaders ?? false)
+                  KIconButton(
+                    key: const ValueKey('leaders'),
+                    icon: KIcons.pencil,
+                    tooltip: _leaders ? t.hideLeaders : t.showLeaders,
+                    active: _leaders,
+                    onPressed: () => setState(() => _leaders = !_leaders),
+                  ),
                 if (wide)
                   KButton(
                     key: const ValueKey('two-pages'),
@@ -492,7 +536,8 @@ class _PlayerPageState extends State<PlayerPage> {
                   final notes = [
                     if (_part?.old ?? false) t.oldVersion,
                     if (sight.any(pages.incomplete)) t.incomplete,
-                    if (_now.part.markedAt != null) t.marked,
+                    if (_noMarkings) t.noMarkings,
+                    if (_markings?.old ?? false) t.oldMarkings,
                   ];
                   if (notes.isEmpty) return const SizedBox.shrink();
                   return Container(

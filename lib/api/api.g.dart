@@ -32,6 +32,13 @@ class NotenwartApi {
         media: 'application/pdf',
         to: to,
       );
+
+  /// What is written on a part, for whoever sees it: one's own first, then for each ensemble one sees it through.
+  Future<List<LayerView>> markings({required String part}) => transport.json(
+    'GET',
+    '/notenwart/api/v1/parts/${Uri.encodeComponent(part)}/markings',
+    (json) => [for (final e in json as List<Object?>) LayerView.fromJson(e as Map<String, Object?>)],
+  );
 }
 
 /// An ensemble whoever asks is in, with the works they have parts of there.
@@ -58,6 +65,47 @@ class MyEnsemble {
     'ensemble': ensemble.toJson(),
     'programmes': [for (final e in programmes) e.toJson()],
     'works': [for (final e in works) e.toJson()],
+  };
+}
+
+/// What is written on a part for one circle of people.
+class LayerView {
+  const LayerView({required this.edits, this.ensemble, this.name, required this.pages, this.updatedAt});
+
+  factory LayerView.fromJson(Map<String, Object?> json) => LayerView(
+    edits: json['edits'] as bool,
+    ensemble: json['ensemble'] == null ? null : json['ensemble'] as String,
+    name: json['name'] == null ? null : json['name'] as String,
+    pages: {
+      for (final e in (json['pages'] as Map<String, Object?>).entries)
+        int.parse(e.key): [for (final e in e.value as List<Object?>) Stroke.fromJson(e as Map<String, Object?>)],
+    },
+    updatedAt: json['updated_at'] == null ? null : DateTime.parse(json['updated_at'] as String),
+  );
+
+  /// Whether whoever asks may change it.
+  final bool edits;
+
+  /// The ensemble whose players see it; null for one's own.
+  final String? ensemble;
+
+  /// Of the ensemble.
+  final String? name;
+
+  /// Strokes by page, from 1.
+  final Map<int, List<Stroke>> pages;
+
+  /// Null as long as nobody wrote anything.
+  final DateTime? updatedAt;
+
+  Map<String, Object?> toJson() => {
+    'edits': edits,
+    'ensemble': ?ensemble,
+    'name': ?name,
+    'pages': {
+      for (final e in pages.entries) '${e.key}': [for (final e in e.value) e.toJson()],
+    },
+    'updated_at': ?updatedAt?.toUtc().toIso8601String(),
   };
 }
 
@@ -262,6 +310,32 @@ class MyWork {
   };
 }
 
+class Stroke {
+  const Stroke({required this.colour, required this.points, required this.tool, required this.width});
+
+  factory Stroke.fromJson(Map<String, Object?> json) => Stroke(
+    colour: json['colour'] as String,
+    points: [
+      for (final e in json['points'] as List<Object?>) [for (final e in e as List<Object?>) (e as num).toDouble()],
+    ],
+    tool: StrokeTool.fromJson(json['tool'] as String),
+    width: (json['width'] as num).toDouble(),
+  );
+
+  /// As in CSS, `#rrggbb`.
+  final String colour;
+
+  /// Shares of the page across and down, from its top left corner; at most 2000.
+  final List<List<double>> points;
+
+  final StrokeTool tool;
+
+  /// A share of the width of the page, at most 0.05.
+  final double width;
+
+  Map<String, Object?> toJson() => {'colour': colour, 'points': points, 'tool': tool.json, 'width': width};
+}
+
 class AccountView {
   const AccountView({required this.address, required this.id, required this.name});
 
@@ -377,6 +451,20 @@ class MyPart {
     'pages': pages,
     'updated_at': updatedAt.toUtc().toIso8601String(),
   };
+}
+
+enum StrokeTool {
+  pen('pen'),
+  highlighter('highlighter'),
+
+  /// A word this app does not know.
+  other('');
+
+  const StrokeTool(this.json);
+
+  factory StrokeTool.fromJson(String json) => values.firstWhere((e) => e.json == json, orElse: () => other);
+
+  final String json;
 }
 
 /// The language of the library: of its instruments, roles and groups.

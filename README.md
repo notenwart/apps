@@ -14,11 +14,12 @@ A [falkOSS](https://falkoss.org) project.
 - **Playing:** whole pages, one or two at a time. They turn by tapping at the side, by swiping, and with keys; foot pedals
   that act as a keyboard send the same keys (**OPEN:** not tried with a pedal). After the last page comes the next piece of
   the programme.
-- **Without a connection:** choose an ensemble, and its parts stay on the device, as current as the last connection.
+- **What is written on a part:** your own markings and those of whoever leads the ensemble, which can be hidden.
+- **Without a connection:** choose an ensemble, and its parts stay on the device with what is written on them, as current as
+  the last connection.
 - English, German and Polish; light and dark.
 
-It does not manage or upload music, and does not show annotations yet – it says so at a part that has some. For those there
-is notenwart's web app.
+It does not manage or upload music, and does not write on parts. For those there is notenwart's web app.
 
 | Key | What it does |
 |---|---|
@@ -42,11 +43,12 @@ instead of failing.
 ## What is on your device
 
 - **The login** is in the system's key store and nowhere else. The password is not kept.
-- **The parts you keep**, and the list of what you play, are encrypted in the app's own folder (XChaCha20-Poly1305, by
-  [kernoid](https://kernoid.dev)); the key is in the key store with the login. That holds for a part you only look at, too:
-  it is never a readable file. Only which ensembles you chose is readable, as numbers. The device holds the parts of one
-  account at a time.
-- It protects copies of the files – a backup, a disk that is passed on –, not against somebody who uses your unlocked device.
+- **The parts you keep**, what is written on them, and the list of what you play, are encrypted in the app's own folder
+  (XChaCha20-Poly1305, by [kernoid](https://kernoid.dev)); the key is in the key store with the login. That holds for a
+  part you only look at, too: it is never a readable file. Only which ensembles you chose is readable, as numbers. The
+  device holds the parts of one account at a time.
+- It protects copies of the files – a backup, a disk that is passed on –, not against somebody who uses your unlocked
+  device.
 - **They go** when you sign out, when another account signs in, when the session ends (after 30 days at most), and when the
   server says that a part is no longer yours. Without a connection the app cannot know the last; it happens at the next one.
 - The app connects to your server and to nothing else. No telemetry.

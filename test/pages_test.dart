@@ -9,8 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kernoid_bridge/kernoid_bridge.dart' show PdfError;
 import 'package:kernoid_shell/kernoid_shell.dart' show KeyStore;
 import 'package:notenwart/api/api.g.dart';
+import 'package:notenwart/api/transport.dart';
 import 'package:notenwart/app/app.dart';
 import 'package:notenwart/app/login.dart';
+import 'package:notenwart/app/markings.dart';
 import 'package:notenwart/app/model.dart';
 import 'package:notenwart/app/score.dart';
 import 'package:notenwart/app/sealed.dart';
@@ -47,6 +49,10 @@ class _Model extends AppModel {
   }
 
   final damagedParts = <String>[];
+  Future<Markings?> Function() written = () async => null;
+
+  @override
+  Future<Markings?> markings(MyPart part) => written();
 
   @override
   Future<void> damaged(MyPart part) async => damagedParts.add(part.id);
@@ -246,6 +252,35 @@ void main() {
     await show(tester);
     await openFirst(tester);
     expect(find.byKey(const ValueKey('part-error')), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('shows what is written on a part, and hides what the leaders wrote', (tester) async {
+    final model = await show(tester);
+    final markings = Markings([for (final layer in someMarkings()) LayerView.fromJson(layer)]);
+    model.written = () async => markings;
+    List<String> colours(int page) {
+      final paint = tester.widget<CustomPaint>(find.byKey(ValueKey('markings-$page')));
+      return [for (final stroke in (paint.foregroundPainter! as MarkingsPainter).strokes) stroke.colour];
+    }
+
+    await openFirst(tester);
+    expect(colours(0), ['#ff0000', '#0000ff']);
+    await tester.tap(find.byKey(const ValueKey('leaders')));
+    await settle(tester);
+    expect(colours(0), ['#0000ff']);
+    await press(tester, LogicalKeyboardKey.pageDown);
+    expect(colours(1), isEmpty);
+    await leave(tester);
+  });
+
+  testWidgets('says if what is written on a part is missing, and shows the music', (tester) async {
+    final model = await show(tester);
+    model.written = () => throw const NoAnswer(Trouble.unreachable);
+    await openFirst(tester);
+    expect(page(0), isTrue);
+    expect(find.byKey(const ValueKey('part-note')), findsOneWidget);
+    expect(find.byKey(const ValueKey('leaders')), findsNothing);
     await leave(tester);
   });
 

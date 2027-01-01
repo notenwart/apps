@@ -16,13 +16,47 @@ const march = '01900000-0000-7000-8000-0000000000a1';
 const lake = '01900000-0000-7000-8000-0000000000a2';
 const hymn = '01900000-0000-7000-8000-0000000000a3';
 
-Map<String, Object?> part(String id, {String label = 'Trompete 1', String at = '2026-12-01T10:00:00Z'}) => {
-  'id': id,
-  'label': label,
-  'pages': 2,
-  'updated_at': at,
-  'marked_at': null,
+Map<String, Object?> part(
+  String id, {
+  String label = 'Trompete 1',
+  String at = '2026-12-01T10:00:00Z',
+  String? marked,
+}) => {'id': id, 'label': label, 'pages': 2, 'updated_at': at, 'marked_at': marked};
+
+/// A stroke across a page, as JSON.
+Map<String, Object?> stroke(String colour, {String tool = 'pen'}) => {
+  'tool': tool,
+  'colour': colour,
+  'width': 0.1,
+  'points': [
+    [0.1, 0.5],
+    [0.5, 0.5, 0.7],
+    [0.9, 0.5],
+  ],
 };
+
+/// What is written on a part, as the server says it: one's own in blue on the first page, the band's in red on both.
+List<Map<String, Object?>> someMarkings() => [
+  {
+    'edits': true,
+    'ensemble': null,
+    'name': null,
+    'pages': {
+      '1': [stroke('#0000ff')],
+    },
+    'updated_at': '2026-12-02T10:00:00Z',
+  },
+  {
+    'edits': false,
+    'ensemble': band,
+    'name': 'Blaskapelle',
+    'pages': {
+      '1': [stroke('#ff0000')],
+      '2': [stroke('#ff0000')],
+    },
+    'updated_at': '2026-12-03T10:00:00Z',
+  },
+];
 
 Map<String, Object?> ensemble(String id, String name, Map<String, Map<String, Object?>> parts) => {
   'ensemble': {
@@ -78,6 +112,8 @@ class FakeServer {
   String code = '123456';
   bool inLibrary = true;
   List<Map<String, Object?>> music = someMusic();
+
+  List<Map<String, Object?>> markings = someMarkings();
 
   /// Parts that are not ready yet.
   final notReady = <String>{};
@@ -145,11 +181,12 @@ class FakeServer {
       });
     }
     if (path == '/notenwart/api/v1/music') return say(request, 200, music);
-    final file = RegExp(r'^/notenwart/api/v1/parts/([^/]+)/file$').firstMatch(path);
+    final file = RegExp(r'^/notenwart/api/v1/parts/([^/]+)/(file|markings)$').firstMatch(path);
     if (file != null) {
       final id = file[1]!;
       final there = music.any((one) => (one['works']! as List).any((work) => (work as Map)['parts'][0]['id'] == id));
       if (!there) return say(request, 404, {'code': 'unknown_part', 'message': ''});
+      if (file[2] == 'markings') return say(request, 200, markings);
       if (notReady.contains(id)) return say(request, 409, {'code': 'not_ready', 'message': ''});
       await beforeFile;
       request.response.headers.contentType = ContentType('application', 'pdf');
@@ -221,17 +258,23 @@ Future<void> put(Future<Receiver> Function() to, String content) async {
   await out.finish();
 }
 
-final _part = RegExp(r'^[0-9a-f-]{36}_\d+\.');
+final _part = RegExp(r'/(parts|open)/[0-9a-f-]{36}_\d+\.');
+final _markings = RegExp(r'/markings/[0-9a-f-]{36}_\d+\.');
 
 /// The files of parts anywhere below a folder.
-List<String> partsIn(Directory root) => [
+List<String> partsIn(Directory root) => _filesIn(root, _part);
+
+/// The files of what is written on them.
+List<String> markingsIn(Directory root) => _filesIn(root, _markings);
+
+List<String> _filesIn(Directory root, RegExp path) => [
   if (root.existsSync())
     for (final entry in root.listSync(recursive: true))
-      if (entry is File && _part.hasMatch(entry.uri.pathSegments.last)) entry.uri.pathSegments.last,
+      if (entry is File && path.hasMatch(entry.path)) entry.uri.pathSegments.last,
 ];
 
 /// That nobody can read below a folder what is played there.
 bool readable(Directory root) => root.listSync(recursive: true).whereType<File>().any((file) {
   final text = utf8.decode(file.readAsBytesSync(), allowMalformed: true);
-  return text.contains('%PDF') || text.contains('Marsch');
+  return text.contains('%PDF') || text.contains('Marsch') || text.contains('#ff0000');
 });

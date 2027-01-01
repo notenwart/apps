@@ -230,7 +230,16 @@ class TextsDe extends Texts {
       'Etwas auf dieser Seite lässt sich nicht darstellen. Bitte mit der gedruckten Stimme vergleichen.';
 
   @override
-  String get marked => 'Zu dieser Stimme gibt es Eintragungen. Die App zeigt sie noch nicht, der Browser schon.';
+  String get noMarkings => 'Die Eintragungen in dieser Stimme lassen sich gerade nicht laden.';
+
+  @override
+  String get oldMarkings => 'Der Server hat neuere Eintragungen, ist aber nicht erreichbar.';
+
+  @override
+  String get showLeaders => 'Eintragungen der Leitung zeigen';
+
+  @override
+  String get hideLeaders => 'Eintragungen der Leitung ausblenden';
 
   @override
   String get partGone => 'Diese Stimme ist nicht mehr für dieses Konto freigegeben.';

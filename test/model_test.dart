@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kernoid_shell/kernoid_shell.dart' show KeyStore;
+import 'package:notenwart/api/api.g.dart';
 import 'package:notenwart/api/transport.dart';
 import 'package:notenwart/app/login.dart';
 import 'package:notenwart/app/model.dart';
@@ -365,5 +366,32 @@ void main() {
     await expectLater(content(kept), throwsA(isA<Unsealable>()));
     await model.damaged(part);
     expect(await content(await model.open(part)), '%PDF $march');
+  });
+
+  test('what is written on a part is there with and without a connection', () async {
+    List<Map<String, Object?>> marked(String at) => [
+      ensemble(band, 'Blaskapelle', {'Marsch': part(march, marked: at), 'Abendlied': part(lake)}),
+    ];
+    server.music = marked('2026-12-03T10:00:00Z');
+    await signIn();
+    await model.refresh();
+    MyPart own(int work) => model.music!.single.works[work].parts.single;
+    int asked() => server.asked.where((one) => one.endsWith('/markings')).length;
+    // Only looked at: from the server, and nothing stays.
+    expect((await model.markings(own(0)))!.byLeaders, isTrue);
+    expect(await model.markings(own(1)), isNull);
+    expect(asked(), 1);
+    expect(markingsIn(root), isEmpty);
+    await keepBand();
+    expect(asked(), 2);
+    expect((await model.markings(own(0)))!.layers, hasLength(2));
+    expect(asked(), 2);
+    expect(readable(root), isFalse);
+
+    await server.close();
+    await restart();
+    await model.refresh();
+    final kept = (await model.markings(own(0)))!;
+    expect((kept.old, kept.layers.length), (false, 2));
   });
 }

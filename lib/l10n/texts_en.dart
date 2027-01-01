@@ -224,7 +224,16 @@ class TextsEn extends Texts {
   String get incomplete => 'Something on this page cannot be shown. Please compare it with the printed part.';
 
   @override
-  String get marked => 'This part has markings. The app does not show them yet; the browser does.';
+  String get noMarkings => 'The markings on this part cannot be loaded right now.';
+
+  @override
+  String get oldMarkings => 'The server has newer markings, but cannot be reached.';
+
+  @override
+  String get showLeaders => 'Show leaders’ markings';
+
+  @override
+  String get hideLeaders => 'Hide leaders’ markings';
 
   @override
   String get partGone => 'This part is no longer yours to read.';
