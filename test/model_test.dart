@@ -88,6 +88,24 @@ void main() {
     expect(model.login!.token, token);
   });
 
+  test('works with a notenwart before 0.3.0, which does not say whether it is on this computer alone', () async {
+    server.local = null;
+    expect(await signIn(), isTrue);
+    await model.refresh();
+    expect(model.offline, isNull);
+    expect(model.library, 'Notenschrank');
+    expect(model.music, hasLength(2));
+    final said = {
+      'account': {'id': 'x', 'address': 'x', 'name': 'Somebody'},
+      'ai': false,
+      'largest_upload': 1,
+      'may_set_up': false,
+      'set_up': true,
+    };
+    expect(StatusView.fromJson(said).local, isFalse);
+    expect(StatusView.fromJson({...said, 'local': true}).local, isTrue);
+  });
+
   test('a wrong password signs nobody in', () async {
     await expectLater(signIn(password: 'wrong'), throwsA(isA<Refused>()));
     expect(model.login, isNull);

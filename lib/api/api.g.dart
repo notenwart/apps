@@ -4,7 +4,7 @@
 import 'transport.dart';
 
 /// The version of notenwart whose API this is.
-const apiVersion = '0.2.2';
+const apiVersion = '0.3.0';
 
 /// The operations of the API the app uses, each a call through the transport.
 class NotenwartApi {
@@ -116,6 +116,7 @@ class StatusView {
     required this.ai,
     required this.largestUpload,
     this.library,
+    this.local = false,
     required this.maySetUp,
     required this.setUp,
   });
@@ -125,6 +126,7 @@ class StatusView {
     ai: json['ai'] as bool,
     largestUpload: (json['largest_upload'] as num).toInt(),
     library: json['library'] == null ? null : LibraryView.fromJson(json['library'] as Map<String, Object?>),
+    local: json['local'] as bool? ?? false,
     maySetUp: json['may_set_up'] as bool,
     setUp: json['set_up'] as bool,
   );
@@ -140,6 +142,10 @@ class StatusView {
   /// Null for someone who is not in it.
   final LibraryView? library;
 
+  /// Whether this is notenwart on one device, for one person: what takes other people – accounts, people, guest links, notices,
+  /// single parts granted – answers 404 with the code `server_only`.
+  final bool local;
+
   /// Whether they may set the library up.
   final bool maySetUp;
 
@@ -151,6 +157,7 @@ class StatusView {
     'ai': ai,
     'largest_upload': largestUpload,
     'library': ?library?.toJson(),
+    'local': local,
     'may_set_up': maySetUp,
     'set_up': setUp,
   };

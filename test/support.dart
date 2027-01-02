@@ -111,6 +111,9 @@ class FakeServer {
   Map<String, Object?> factors = {'needed': false, 'totp': false, 'passkeys': 0, 'recovery_codes_left': 0};
   String code = '123456';
   bool inLibrary = true;
+
+  /// What the status says of being on one computer alone. Null is a notenwart before 0.3.0, which does not say it.
+  bool? local = false;
   List<Map<String, Object?>> music = someMusic();
 
   List<Map<String, Object?>> markings = someMarkings();
@@ -172,6 +175,7 @@ class FakeServer {
       return say(request, 200, {
         'account': {'id': account, 'address': 'x', 'name': 'Somebody'},
         'ai': false,
+        'local': ?local,
         'largest_upload': 1,
         'may_set_up': false,
         'set_up': true,

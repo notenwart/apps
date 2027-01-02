@@ -15,6 +15,10 @@ import 'dart:io';
 /// What the app asks notenwart for, by `operationId`.
 const used = ['status', 'music', 'part_file', 'markings'];
 
+/// What older servers the app still works with do not say yet, as `schema.field`, though the description requires it: missing
+/// means no. `local` came with notenwart 0.3.0.
+const later = {'StatusView.local'};
+
 void main(List<String> args) {
   final input = args.isNotEmpty ? args[0] : 'api/openapi.json';
   final output = args.length > 1 ? args[1] : 'lib/api/api.g.dart';
@@ -157,16 +161,30 @@ $models''';
           dart: field(json),
           type: required.contains(json) ? type(property, '$name.$json') : type(property, '$name.$json').orNull,
           docs: property['description'] ?? _oneOfDescription(property),
+          later: later.contains('$name.$json'),
         ),
     ];
+    for (final f in fields) {
+      if (f.later && f.type.declared != 'bool') unsupported('$name.${f.json} came later', properties[f.json]);
+    }
+    final gone = later.where((one) => one.startsWith('$name.') && !properties.containsKey(one.split('.').last));
+    if (gone.isNotEmpty) unsupported('fields that are not described', gone.toList());
     final out = StringBuffer(docs(schema['description']))
       ..writeln('class $name {')
       ..writeln('  const $name({')
-      ..writeAll([for (final f in fields) '${f.type.nullable ? '' : 'required '}this.${f.dart},\n'])
+      ..writeAll([
+        for (final f in fields)
+          f.later ? 'this.${f.dart} = false,\n' : '${f.type.nullable ? '' : 'required '}this.${f.dart},\n',
+      ])
       ..writeln('  });')
       ..writeln()
       ..writeln('  factory $name.fromJson(Map<String, Object?> json) => $name(')
-      ..writeAll([for (final f in fields) "${f.dart}: ${f.type.read("json['${f.json}']")},\n"])
+      ..writeAll([
+        for (final f in fields)
+          f.later
+              ? "${f.dart}: json['${f.json}'] as bool? ?? false,\n"
+              : "${f.dart}: ${f.type.read("json['${f.json}']")},\n",
+      ])
       ..writeln('  );');
     for (final f in fields) {
       out.write('\n${docs(f.docs, indent: '  ')}  final ${f.type.declared} ${f.dart};\n');
