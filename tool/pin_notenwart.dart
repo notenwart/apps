@@ -3,9 +3,9 @@
 // size and SHA-256. Each archive is fetched, compared with the sum the release names, and its origin checked with GitHub's
 // attestation: it was built by notenwart's release workflow. The app then takes nothing else.
 //
-//   dart run tool/pin_notenwart.dart 0.3.0
+//   dart tool/pin_notenwart.dart 0.3.0
 //
-// Needs GitHub's `gh`, signed in.
+// Needs GitHub's `gh`, signed in. Not with `dart run`, which builds the whole native library first.
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -24,13 +24,18 @@ Never _stop(String why) {
 }
 
 Future<void> _gh(List<String> arguments) async {
-  final done = await Process.run('gh', arguments);
+  final ProcessResult done;
+  try {
+    done = await Process.run('gh', arguments);
+  } on ProcessException {
+    _stop("GitHub's gh is needed: https://cli.github.com");
+  }
   if (done.exitCode != 0) _stop('gh ${arguments.take(2).join(' ')}: ${done.stderr}');
 }
 
 Future<void> main(List<String> arguments) async {
   if (arguments.length != 1 || !RegExp(r'^\d+\.\d+\.\d+$').hasMatch(arguments.single)) {
-    stderr.writeln('usage: dart run tool/pin_notenwart.dart <version>');
+    stderr.writeln('usage: dart tool/pin_notenwart.dart <version>');
     exit(64);
   }
   final version = arguments.single;
