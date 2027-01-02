@@ -67,6 +67,11 @@ void main() {
     await expectLater(ask(), trouble(Trouble.unreachable));
   });
 
+  test('closed, as by signing out in the middle of something, there is no answer either', () async {
+    transport.close();
+    await expectLater(ask(), trouble(Trouble.unreachable));
+  });
+
   test('leaves nothing of a file that did not come whole', () async {
     final folder = Directory.systemTemp.createTempSync('notenwart-test-');
     addTearDown(() => folder.deleteSync(recursive: true));

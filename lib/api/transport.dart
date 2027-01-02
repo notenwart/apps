@@ -161,6 +161,8 @@ class Transport {
     };
     // Paths come encoded.
     final url = server.resolve(given.isEmpty ? path : '$path?${Uri(queryParameters: given).query}');
+    // Closed while something asked one thing after the other: signed out, say. Dart's client takes that for a mistake.
+    if (_closed) throw const NoAnswer(Trouble.unreachable, 'closed');
     final request = await _client.openUrl(method, url);
     request.followRedirects = false;
     request.headers.set(HttpHeaders.acceptHeader, '*/*');
@@ -246,5 +248,10 @@ class Transport {
     }
   }
 
-  void close() => _client.close(force: true);
+  bool _closed = false;
+
+  void close() {
+    _closed = true;
+    _client.close(force: true);
+  }
 }

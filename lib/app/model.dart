@@ -441,7 +441,7 @@ class AppModel extends ChangeNotifier {
     final session = _session;
     if (session == null) return;
     _again?.cancel();
-    bool current() => session == _session;
+    bool current() => session == _session && !_disposed;
     var again = false;
     try {
       final status = await session.api.status();
