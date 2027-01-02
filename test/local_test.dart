@@ -7,6 +7,7 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kernoid_shell/kernoid_shell.dart' show KeyStore;
+import 'package:notenwart/app/check.dart';
 import 'package:notenwart/app/local.dart';
 import 'package:notenwart/app/login.dart';
 import 'package:notenwart/app/model.dart';
@@ -96,6 +97,20 @@ void main() {
       await for (final entry in LocalMusic.licences(found.texts)) entry.paragraphs.map((one) => one.text).join('|'),
     ];
     expect(said, ['the text of SOURCE.txt|the text of LICENSE', 'the text of licenses.txt']);
+  });
+
+  test('a package is refused if its program is missing, another one, or does not run', () async {
+    final app = '${root.path}/${Platform.isMacOS ? 'notenwart.app/Contents/MacOS' : 'notenwart'}/notenwart';
+    expect(await checkProgram('0.3.0', app: app), 1);
+    final base = Platform.isMacOS ? File(app).parent.parent.path : File(app).parent.path;
+    final program = File(
+      '$base/${Platform.isMacOS ? 'Helpers/notenwart' : 'program/notenwart${Platform.isWindows ? '.exe' : ''}'}',
+    )..createSync(recursive: true);
+    expect(await checkProgram('0.3.0', app: app), 1);
+    program.deleteSync();
+    File(fake).copySync(program.path);
+    expect(await checkProgram('0.3.0', app: app), 0);
+    expect(await checkProgram('0.3.1', app: app), 1);
   });
 
   group('on this computer', () {

@@ -8,6 +8,8 @@
 #   scripts/program.sh fetch <folder>                    fetches the archives program.json names, and checks the same again
 #   scripts/program.sh place <platform> <folder> <app>   puts the program into an app that is built, from the archive in the
 #                                                        folder: macos, windows, linux-x64 or linux-arm64
+#   scripts/program.sh check <app> [<version>]           has an app that is packed start the program in it, ask it, and end it:
+#                                                        fails if any of that does
 #   scripts/program.sh try <program> <app>               puts a program there that is in no release, for working on either
 #
 # <app> is the .app on macOS, and elsewhere the folder the app's program is in. An app nothing is put into does not offer
@@ -118,6 +120,18 @@ SOURCE
   put release "$name" "$app"
 }
 
+check() { # app, version: that of program.json without one
+  local app=$1 run program version
+  program=$(said .program)
+  version=${2:-$(said '.version // empty')}
+  run="$app/$program"
+  [[ "$app" != *.app ]] || run="$app/Contents/MacOS/$program"
+  [ ! -f "$run.exe" ] || run="$run.exe"
+  # The app does it, since on a Mac nothing but the app can start what is in its sandbox. It opens no library and no key store.
+  NOTENWART_CHECK="$version" "$run" || stop "the $program in $app does not run here"
+  echo "$program $version in $app: started, asked and ended"
+}
+
 try() { # program, app
   local work
   work=$(mktemp -d)
@@ -179,6 +193,7 @@ case "${1:-} $#" in
   "pin 2") pin "$2" ;;
   "fetch 2") fetch "$2" ;;
   "place 4") place "$2" "$3" "$4" ;;
+  "check 2" | "check 3") check "$2" "${3:-}" ;;
   "try 3") try "$2" "$3" ;;
   *) usage ;;
 esac

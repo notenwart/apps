@@ -73,6 +73,12 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build macos --debug
+      - name: The app starts a notenwart that is put into it, in the App Sandbox (the stand-in of the tests)
+        timeout-minutes: 5
+        run: |
+          dart compile exe test/fake_notenwart.dart -o build/stand-in
+          scripts/program.sh try build/stand-in build/macos/Build/Products/Debug/notenwart.app
+          scripts/program.sh check build/macos/Build/Products/Debug/notenwart.app 0.3.0
       - run: flutter build ios --simulator --debug
       - name: No call in the library for which Apple has no reason (rust/src/apple.rs)
         run: |
@@ -113,6 +119,56 @@ jobs:
           else
             with-libraries "$FLUTTER" build linux --debug
           fi
+
+      # As `this-computer` does it for Linux.
+      - name: notenwart on this computer, against the stand-in of the tests
+        if: runner.os == 'Windows'
+        timeout-minutes: 30
+        run: |
+          export PATH="/c/Strawberry/perl/bin:$PATH"
+          "$FLUTTER" test test/local_test.dart
+          dart compile exe test/fake_notenwart.dart -o build/stand-in.exe
+          scripts/program.sh try build/stand-in.exe build/windows/x64/runner/Debug
+          scripts/program.sh check build/windows/x64/runner/Debug 0.3.0
+          "$FLUTTER" test integration_test/local_test.dart -d windows --dart-define=NOTENWART_TEST=true \
+            --dart-define=NOTENWART_PROGRAM="$(pwd -W)/build/stand-in.exe"
+
+  # A library on this computer, on Linux: that the app starts and ends the program in every way, that a package with one is found to
+  # work, and the whole app from the first start to the next. Against a stand-in, which says what notenwart says: the real
+  # one is in the packages of a release, and is tried there. With the system's libraries, as in a release: GTK
+  # from Nix does not find the drivers it draws with here.
+  this-computer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Libraries – GTK, a screen that is none, the key store's
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-0 xvfb
+      - run: flutter pub get --enforce-lockfile
+      - run: scripts/rust-toolchain.sh
+      - run: flutter test test/local_test.dart
+      - run: flutter build linux --debug
+      - name: The app starts a notenwart that is put beside it
+        run: |
+          dart compile exe test/fake_notenwart.dart -o build/stand-in
+          scripts/program.sh try build/stand-in build/linux/x64/debug/bundle
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a scripts/program.sh check build/linux/x64/debug/bundle 0.3.0
+      # There is no keyring on a machine without a desktop: libsecret keeps its keys in a file instead, which is for tests.
+      - name: The whole app
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 1
+          SECRET_BACKEND: file
+          SECRET_FILE_TEST_PATH: ${{ runner.temp }}/keys
+          SECRET_FILE_TEST_PASSWORD: only-for-tests
+        run: |
+          xvfb-run -a flutter test integration_test/local_test.dart -d linux --dart-define=NOTENWART_TEST=true \
+            --dart-define=NOTENWART_PROGRAM="$PWD/build/stand-in"
 
   android:
     runs-on: ubuntu-latest

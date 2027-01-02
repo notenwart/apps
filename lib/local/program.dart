@@ -86,6 +86,12 @@ class LocalProgram {
   /// The port it answers at, once it does. Throws [ProgramEnded] if it ends before.
   Future<int> get ready => _ready.future;
 
+  /// What it says its version is, once it is ready.
+  String? version;
+
+  /// 0 if it ended in order.
+  Future<int> get exitCode => _process.exitCode;
+
   /// Comes when it has ended, whoever wanted that.
   Future<ProgramEnded> get ended => _ended.future;
 
@@ -99,6 +105,7 @@ class LocalProgram {
     switch (said) {
       case {'state': 'ready', 'port': final int port}:
         if (_ready.isCompleted) return;
+        if (said['version'] case final String its) version = its;
         _ready.complete(port);
         _heard(ProgramState.ready);
       case {'state': 'failed', 'code': final String code}:

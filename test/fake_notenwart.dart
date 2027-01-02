@@ -141,6 +141,7 @@ Future<void> _answer(HttpRequest request, String secret, String name) async {
     json({
       'account': {'id': _person, 'address': 'me@localhost', 'name': name},
       'ai': false,
+      'local': true,
       'largest_upload': 1,
       'may_set_up': false,
       'set_up': true,
