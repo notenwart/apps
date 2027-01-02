@@ -17,12 +17,15 @@ The rules every falkOSS project follows are in
 ## Principles
 
 - **Everything included**, **no telemetry**: the app connects to the server somebody named, and to nothing else.
+  On desktops that can also be the notenwart that comes in the app's package, on the same computer.
 - **On the open API only.** notenwart is AGPL, this is MIT: no code, types or helpers from notenwart/notenwart, not even small
   ones. `api/openapi.json` is MIT and the only thing copied; signing in follows kernoid's documentation.
 - **The server decides** who sees what. The app shows what it gets and works out no rights of its own.
 - **On kernoid's kit:** pages are built from `kernoid_ui` – no Material, no Cupertino. What the kit lacks is asked of kernoid,
   not copied. PDFs are drawn by hayro through `kernoid_bridge`; no PDFium.
 - **Fit for app stores:** nothing under GPL, AGPL or LGPL among the dependencies, no code loaded at run time.
+  notenwart itself (AGPL) lies beside the app in the packages for desktops: a program of its own, not a dependency. An app for a
+  store is built without it.
 
 ## Rules
 
