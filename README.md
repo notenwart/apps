@@ -134,8 +134,9 @@ The design system, the shared texts, the key store and the drawing of PDFs (hayr
 
 ## Versions
 
-The apps share notenwart's version numbers: apps 0.2.x belong to notenwart 0.2.x. What changed is in
-[CHANGELOG.md](CHANGELOG.md). **OPEN:** a developer account for macOS and iOS, a key for Android and a certificate for Windows.
+The apps share notenwart's version numbers: apps 0.3.x belong to notenwart 0.3.x and also work with servers
+that have 0.2.x. What changed is in [CHANGELOG.md](CHANGELOG.md). **OPEN:** a developer account for macOS and iOS, a key for
+Android and a certificate for Windows.
 
 ## Contributing
 

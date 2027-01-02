@@ -407,7 +407,7 @@ packages:
       path: rust_builder
       relative: true
     source: path
-    version: "0.2.2"
+    version: "0.3.0"
   objective_c:
     dependency: transitive
     description:

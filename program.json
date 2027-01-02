@@ -1,6 +1,23 @@
 {
   "program": "notenwart",
   "repository": "notenwart/notenwart",
-  "version": null,
-  "archives": {}
+  "version": "0.3.0",
+  "archives": {
+    "macos": {
+      "file": "notenwart-0.3.0-aarch64-apple-darwin.tar.gz",
+      "sha256": "0aa843f2af5c0eaba9e4be814183eec017016b535e6f4136c93132237dba5105"
+    },
+    "windows": {
+      "file": "notenwart-0.3.0-x86_64-pc-windows-msvc.zip",
+      "sha256": "131148e6bd24a5be91f6c2c04bf7cd4b0d804ca644522c3578914e5de7b951a8"
+    },
+    "linux-x64": {
+      "file": "notenwart-0.3.0-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "bae76157bcf50556a49b517008714e9099b3af6617231095b1f49462d7875ed4"
+    },
+    "linux-arm64": {
+      "file": "notenwart-0.3.0-aarch64-unknown-linux-gnu.tar.gz",
+      "sha256": "211e037ece82618746ddc7d7c5aefaf152b7bee15902389bdfa89d55fd643d5b"
+    }
+  }
 }

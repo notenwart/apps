@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.0] – 2027-01-02
+
+For notenwart 0.3.0, which comes in the packages for desktops. Servers with 0.2.x go on working with the app.
+
 - **On this computer:** on macOS, Windows and Linux the music can be on the computer itself, for one person, without a server, an
   account or a connection. The first start asks. notenwart comes in the app's package, so that the packages are larger by 70 to 85 MB;
   the app starts and ends it, and music is added and managed in the browser. If the library's key is gone, a new one can be begun and
