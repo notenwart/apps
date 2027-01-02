@@ -14,17 +14,23 @@ import 'package:kernoid_ui/ui.dart' show KThemeMode;
 import 'package:notenwart/api/api.g.dart';
 import 'package:notenwart/api/transport.dart';
 import 'package:notenwart/app/app.dart';
+import 'package:notenwart/app/local.dart';
 import 'package:notenwart/app/login.dart';
 import 'package:notenwart/app/markings.dart';
 import 'package:notenwart/app/model.dart';
 import 'package:notenwart/app/score.dart';
 import 'package:notenwart/app/sealed.dart';
+import 'package:notenwart/local/install.dart';
+import 'package:notenwart/local/program.dart';
+import 'package:notenwart/pages/manage.dart' show openInBrowser;
 
 import 'support.dart';
 
 /// Somebody signed in, without a server behind it.
 class _Model extends AppModel {
-  _Model(super.root, {this.signedIn = true}) {
+  _Model(Directory root, {bool signedIn = true}) : this.at(root, signedIn: signedIn);
+
+  _Model.at(super.root, {this.signedIn = true, super.local}) {
     starting = false;
     library = 'Notenschrank';
     music = read(someMusic());
@@ -62,6 +68,64 @@ class _Model extends AppModel {
 
   @override
   Future<void> refresh() async {}
+}
+
+/// notenwart on this computer without a program: the tests say how far it is.
+class _Local extends LocalMusic {
+  _Local(super.root)
+    : super(
+        release: const Release(program: 'notenwart', version: '0.3.0', from: '', archives: {}),
+        slowAfter: const Duration(seconds: 1),
+      );
+
+  bool there = false;
+
+  @override
+  bool get hasLibrary => there;
+
+  @override
+  int? get size => 34567890;
+
+  @override
+  Future<bool> needed() async => !there;
+
+  void at(LocalStep? now, {double share = 0, bool slow = false, Object? trouble}) {
+    step = now;
+    this.share = share;
+    this.slow = slow;
+    this.trouble = trouble;
+    notifyListeners();
+  }
+}
+
+/// Nobody, or somebody, who plays from this computer.
+class _LocalModel extends _Model {
+  _LocalModel(super.root, _Local local, {super.signedIn}) : super.at(local: local);
+
+  final asked = <String?>[];
+  int left = 0;
+
+  @override
+  Login? get login => signedIn
+      ? Login(
+          server: Uri.parse('http://127.0.0.1:8049'),
+          account: tim,
+          address: 'me@localhost',
+          name: 'Tim',
+          expiresAt: DateTime.now().add(const Duration(days: 2)),
+          token: 'ks1.x',
+          local: true,
+        )
+      : null;
+
+  @override
+  Future<void> useThisComputer({String? name}) async => asked.add(name);
+
+  @override
+  Future<void> leaveThisComputer() async => left++;
+
+  @override
+  Future<Uri> browser() async => Uri.parse('http://127.0.0.1:8049/web#enter=1');
 }
 
 /// Three pages of paper.
@@ -150,6 +214,168 @@ void main() {
         await leave(tester);
       }
     }
+  });
+
+  group('this computer or a server:', () {
+    Future<(_LocalModel, _Local)> showLocal(
+      WidgetTester tester, {
+      bool signedIn = false,
+      bool there = false,
+      Size size = const Size(900, 800),
+    }) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final local = _Local(root)..there = there;
+      final model = _LocalModel(root, local, signedIn: signedIn);
+      addTearDown(model.dispose);
+      await tester.pumpWidget(NotenwartApp(model: model));
+      await settle(tester);
+      return (model, local);
+    }
+
+    testWidgets('the first start asks, and both ways go on', (tester) async {
+      final (model, _) = await showLocal(tester);
+      expect(find.textContaining('about 35 MB'), findsOneWidget);
+      // Not without a name.
+      await tester.tap(find.byKey(const ValueKey('this-computer')));
+      await settle(tester);
+      expect(model.asked, isEmpty);
+      await tester.enterText(find.byKey(const ValueKey('name')), ' Tim ');
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('this-computer')));
+      expect(model.asked, ['Tim']);
+
+      await tester.tap(find.byKey(const ValueKey('at-server')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('server')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('other-place')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('other-place')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('this-computer')), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('a library that is there is opened without a question', (tester) async {
+      final (model, _) = await showLocal(tester, there: true);
+      expect(find.byKey(const ValueKey('name')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('this-computer')));
+      expect(model.asked, [null]);
+      await leave(tester);
+    });
+
+    testWidgets('without notenwart for this device nobody is asked', (tester) async {
+      await show(tester, signedIn: false);
+      expect(find.byKey(const ValueKey('this-computer')), findsNothing);
+      expect(find.byKey(const ValueKey('other-place')), findsNothing);
+      await leave(tester);
+    });
+
+    testWidgets('waiting always says for what, and can be left', (tester) async {
+      final (model, local) = await showLocal(tester);
+      for (final (step, words) in [
+        (LocalStep.fetching, 'being fetched'),
+        (LocalStep.starting, 'is starting'),
+        (LocalStep.migrating, 'new version'),
+        (LocalStep.keyStore, 'Always Allow'),
+      ]) {
+        local.at(step, share: 0.5);
+        await settle(tester);
+        expect(find.textContaining(words), findsOneWidget);
+        expect(find.byKey(const ValueKey('local-again')), findsNothing);
+      }
+      local.at(LocalStep.starting, slow: true);
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('local-again')));
+      expect(model.asked, [null]);
+      await tester.tap(find.byKey(const ValueKey('local-leave')));
+      expect(model.left, 1);
+      await leave(tester);
+    });
+
+    testWidgets('every reason has its own words in every language, and they fit', (tester) async {
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      for (final language in ['en', 'de', 'pl']) {
+        for (final scale in [1.0, 3.12]) {
+          tester.platformDispatcher
+            ..localesTestValue = [Locale(language)]
+            ..textScaleFactorTestValue = scale;
+          final (_, local) = await showLocal(tester, size: const Size(500, 600));
+          expect(tester.takeException(), isNull, reason: '$language, $scale');
+          final said = <String>{};
+          final reasons = [
+            for (final why in InstallTrouble.values)
+              if (why != InstallTrouble.stopped) NotInstalled(why, 'detail'),
+            for (final code in ['key_store', 'key', 'port', 'in_use', 'newer_data', 'folder', 'other'])
+              ProgramEnded(code),
+            const SignInStopped(Unfit.keyStore),
+          ];
+          for (final reason in reasons) {
+            local.at(LocalStep.failed, trouble: reason);
+            await settle(tester);
+            expect(tester.takeException(), isNull, reason: '$language, $scale, $reason');
+            final notice = find.byKey(const ValueKey('local-failed'));
+            said.add(tester.widget<Text>(find.descendant(of: notice, matching: find.byType(Text)).first).data!);
+            expect(find.byKey(const ValueKey('local-again')), findsOneWidget);
+          }
+          expect(said, hasLength(reasons.length));
+          await leave(tester);
+        }
+      }
+    });
+
+    testWidgets('music of this computer is managed in the browser, and nothing is kept twice', (tester) async {
+      final opened = <Uri>[];
+      final really = openInBrowser;
+      addTearDown(() => openInBrowser = really);
+      var works = true;
+      openInBrowser = (address) async {
+        opened.add(address);
+        return works;
+      };
+      final (model, _) = await showLocal(tester, signedIn: true);
+      expect(find.byKey(const ValueKey('keep-$band')), findsNothing);
+      expect(find.textContaining('Without signing in again'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('manage')));
+      await settle(tester);
+      expect('${opened.single}', 'http://127.0.0.1:8049/web#enter=1');
+      works = false;
+      await tester.tap(find.byKey(const ValueKey('manage')));
+      await settle(tester);
+      expect(find.text('The browser could not be opened.'), findsOneWidget);
+      await tester.tap(find.text('Back'));
+      await settle(tester);
+
+      await tester.tap(find.byKey(const ValueKey('account')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('sign-out')), findsNothing);
+      expect(find.textContaining(model.local!.data.path), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('leave-computer')));
+      await settle(tester);
+      await tester.tap(find.text('Use a server instead').last);
+      await settle(tester);
+      expect(model.left, 1);
+      await leave(tester);
+    });
+
+    testWidgets('what can be tapped has a name and room, and text stands out from its ground', (tester) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      for (final brightness in Brightness.values) {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        final (_, local) = await showLocal(tester);
+        for (final step in [null, LocalStep.failed]) {
+          local.at(step, trouble: const ProgramEnded('other', 'detail'));
+          await settle(tester);
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        }
+        await leave(tester);
+      }
+      semantics.dispose();
+    });
   });
 
   testWidgets('turns pages with keys and goes on to the next piece', (tester) async {

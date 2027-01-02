@@ -323,4 +323,146 @@ class TextsDe extends Texts {
   @override
   String get privacyServerText =>
       'Er kennt das Konto und sieht, welche Stimmen die App wann holt. Dafür ist verantwortlich, wer den Server betreibt. Dort gibt es auch Auskunft, was er speichert.';
+
+  @override
+  String get back => 'Zurück';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get whereMusic => 'Wo sollen die Noten liegen?';
+
+  @override
+  String get onThisComputer => 'Auf diesem Rechner';
+
+  @override
+  String get onThisComputerHint =>
+      'Eine eigene Bibliothek, nur für dich. Sie braucht keinen Server und kein Konto und geht auch ohne Verbindung.';
+
+  @override
+  String get onThisComputerAgain => 'Auf diesem Rechner liegt schon eine Bibliothek.';
+
+  @override
+  String get yourName => 'Dein Name';
+
+  @override
+  String willFetch(String version, int size) {
+    return 'Dafür wird einmal notenwart $version aus seinem Release auf GitHub geladen, etwa $size MB.';
+  }
+
+  @override
+  String get setUpHere => 'Hier einrichten';
+
+  @override
+  String get openLibrary => 'Bibliothek öffnen';
+
+  @override
+  String get atServer => 'Auf einem Server';
+
+  @override
+  String get atServerHint => 'Für Ensembles und Musikschulen: Du hast ein Konto bei ihrem notenwart.';
+
+  @override
+  String get connectServer => 'Mit einem Server verbinden';
+
+  @override
+  String get localFetching => 'notenwart wird geladen.';
+
+  @override
+  String get localStarting => 'notenwart startet.';
+
+  @override
+  String get localMigrating =>
+      'Die Bibliothek wird auf die neue Version gebracht. Bitte den Rechner nicht ausschalten.';
+
+  @override
+  String get localKeyStore =>
+      'notenwart wartet auf den Schlüsselbund dieses Rechners. Fragt das System, ob es den Schlüssel bekommen darf, bitte erlauben, auf einem Mac mit „Immer erlauben“. Die Frage kann hinter diesem Fenster liegen.';
+
+  @override
+  String get localSlow => 'Das dauert länger als sonst.';
+
+  @override
+  String get localSlowMac =>
+      'Das dauert länger als sonst. Vielleicht fragt macOS etwas in einem Fenster hinter diesem.';
+
+  @override
+  String get localNoKeyStore =>
+      'notenwart hat seinen Schlüssel nicht aus dem Schlüsselbund dieses Rechners bekommen. Bitte erneut versuchen und es erlauben, wenn das System fragt. Die Noten sind noch da.';
+
+  @override
+  String localPort(int port) {
+    return 'Ein anderes Programm belegt den Anschluss, den notenwart braucht (Port $port). Bitte beenden und erneut versuchen.';
+  }
+
+  @override
+  String get localInUse => 'Diese Bibliothek ist schon geöffnet, vielleicht in einem zweiten Fenster der App.';
+
+  @override
+  String get localNewerData =>
+      'Diese Bibliothek wurde zuletzt mit einer neueren Version geöffnet. Bitte die App aktualisieren.';
+
+  @override
+  String get localFolder => 'notenwart kann den Ordner der Bibliothek nicht lesen oder beschreiben.';
+
+  @override
+  String get localEnded => 'notenwart auf diesem Rechner hat angehalten. Die Noten sind noch da.';
+
+  @override
+  String get fetchUnreachable =>
+      'notenwart ließ sich nicht laden: Es gibt keine Verbindung zu GitHub. Geändert wurde nichts.';
+
+  @override
+  String get fetchBrokenOff =>
+      'Der Download ist abgebrochen. Geändert wurde nichts; ein neuer Versuch beginnt von vorn.';
+
+  @override
+  String get fetchMissing => 'GitHub gibt die Datei gerade nicht heraus. Bitte später erneut versuchen.';
+
+  @override
+  String get fetchWrong =>
+      'Was ankam, ist nicht das notenwart, für das diese App gemacht ist, und wurde verworfen. Bitte erneut versuchen und melden, wenn es wieder geschieht.';
+
+  @override
+  String get fetchDisk => 'Auf diesem Rechner ist kein Platz, oder die App darf dort nicht schreiben.';
+
+  @override
+  String get fetchUnpack => 'notenwart ließ sich nicht entpacken.';
+
+  @override
+  String get manage => 'Noten hinzufügen und verwalten';
+
+  @override
+  String get manageFailed => 'Der Browser ließ sich nicht öffnen.';
+
+  @override
+  String get noMusicYet =>
+      'Hier sind noch keine Noten. Im Browser lassen sie sich hinzufügen; sie bleiben auf diesem Rechner.';
+
+  @override
+  String get libraryFolder => 'Die Bibliothek liegt in diesem Ordner:';
+
+  @override
+  String get libraryFolderHint =>
+      'Sie ist verschlüsselt, und der Schlüssel steht im Schlüsselbund dieses Rechners: Eine Kopie des Ordners allein nützt nichts. Zur Sicherung die Bibliothek im Browser exportieren.';
+
+  @override
+  String get leaveComputer => 'Stattdessen einen Server nutzen';
+
+  @override
+  String get leaveComputerSure =>
+      'notenwart auf diesem Rechner beenden und neu wählen? Die Bibliothek bleibt in ihrem Ordner und lässt sich wieder öffnen.';
+
+  @override
+  String get privacyLocalText =>
+      'Liegen die Noten auf diesem Rechner, lädt die App das Programm notenwart einmal je Version von GitHub. GitHub sieht dabei wie bei jedem Download die Adresse des Anschlusses. Danach spricht die App nur mit diesem Programm, und beide bleiben auf dem Rechner. Sonst erfährt niemand etwas von der Bibliothek.';
+
+  @override
+  String get localKeyGone =>
+      'Der Schlüssel dieser Bibliothek ist nicht im Schlüsselbund dieses Rechners, oder es ist ein anderer. Ohne ihn kann niemand die Bibliothek öffnen, auch notenwart nicht. Mit einem Export oder einer Sicherung des Schlüsselbunds lässt sie sich wiederherstellen.';
+
+  @override
+  String get waitingKeyStore =>
+      'Die App wartet auf den Schlüsselbund dieses Geräts. Fragt das System, ob sie ihn öffnen darf, bitte erlauben. Die Frage kann hinter diesem Fenster liegen.';
 }

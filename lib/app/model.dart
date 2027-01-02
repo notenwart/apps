@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../api/api.g.dart';
 import '../api/sessions.dart';
 import '../api/transport.dart';
+import 'local.dart';
 import 'login.dart';
 import 'markings.dart';
 import 'sealed.dart';
@@ -64,7 +65,21 @@ class OpenPart {
 
 /// Everything the pages show, and everything they can do.
 class AppModel extends ChangeNotifier {
-  AppModel(this.root);
+  AppModel(this.root, {this.local}) {
+    local?.addListener(_changed);
+    // What was shown is not to be read without the program: its page says why, and how to go on.
+    local?.onEnded = () => _again?.cancel();
+  }
+
+  /// notenwart on this computer; `null` where the app cannot have it.
+  final LocalMusic? local;
+
+  /// Whether the music that is shown, or is about to be, is this computer's own.
+  bool get isLocal => login?.local ?? _opening?.local ?? false;
+
+  /// Signed in on this computer before, while its program starts.
+  Login? _opening;
+  DateTime? _renewed;
 
   /// The app's own folder.
   final Directory root;
@@ -127,6 +142,12 @@ class AppModel extends ChangeNotifier {
       var login = await Login.read();
       if (login == null) {
         await Shelf.removeAll(root);
+      } else if (login.local) {
+        if (local != null) {
+          _opening = login;
+          // It takes a while, and its page shows how far it is.
+          unawaited(useThisComputer());
+        }
       } else if (login.token == null) {
         await Shelf.clearAll(root);
         before = login;
@@ -147,6 +168,50 @@ class AppModel extends ChangeNotifier {
     _changed();
     if (_session != null) unawaited(refresh());
   }
+
+  /// Plays from a library on this computer: fetches and starts notenwart if need be. [name] is what the person is called there, asked
+  /// for the first time. If it does not work, [local] says why.
+  Future<void> useThisComputer({String? name}) async {
+    final local = this.local!;
+    final language = PlatformDispatcher.instance.locale.languageCode;
+    final opened = await local.open(name: name, language: language);
+    if (opened == null || _disposed) return;
+    final (server, session) = opened;
+    try {
+      final known = login ?? _opening;
+      final same = known != null && known.local && known.account == session.account;
+      final key = (same ? known.key : null) ?? await Sealing.instance.newKey();
+      await _take(Login.of(server, session, key: key, local: true));
+      _opening = null;
+      local.arrived();
+    } on Object catch (error) {
+      await local.close();
+      local.failed(error);
+    }
+  }
+
+  /// Plays from this computer's own library no longer: notenwart ends here. The library stays where it is.
+  Future<void> leaveThisComputer() async {
+    final session = _session;
+    _leave();
+    _opening = null;
+    _changed();
+    try {
+      await Login.forget();
+    } on Object {
+      // The next start opens the library again, and it can be left again.
+    }
+    try {
+      await session?.shelf.remove();
+    } on FileSystemException {
+      // The next start throws it away.
+    }
+    session?.transport.close();
+    await local?.close();
+  }
+
+  /// An address for the browser, where music is added and managed: this computer's notenwart, signed in.
+  Future<Uri> browser() => local!.browser(_session!.transport);
 
   Future<void> _begin(Login login) async {
     final shelf = await Shelf.open(root, login.server, login.account, key: login.key!);
@@ -290,6 +355,7 @@ class AppModel extends ChangeNotifier {
   /// The server ended the session: the parts go, since it may be that the account was closed. What was chosen stays.
   Future<void> _sessionOver(_Session session) async {
     if (session != _session) return;
+    if (session.login.local) return _renew(session);
     _leave();
     before = session.login.ended();
     farewell = Farewell.ended;
@@ -305,6 +371,23 @@ class AppModel extends ChangeNotifier {
       await session.shelf.clear();
     } on FileSystemException {
       // The next start does it.
+    }
+  }
+
+  /// On this computer there is a new session for the asking, and nothing goes because one is over.
+  Future<void> _renew(_Session session) async {
+    final now = DateTime.now();
+    final last = _renewed;
+    _renewed = now;
+    try {
+      if (last != null && now.difference(last) < const Duration(minutes: 1)) {
+        throw const NoAnswer(Trouble.broken, 'session');
+      }
+      final renewed = await local!.session();
+      if (session != _session) return;
+      await _take(Login.of(session.login.server, renewed, key: session.login.key, local: true));
+    } on Object catch (error) {
+      if (session == _session) local!.failed(error);
     }
   }
 
@@ -500,6 +583,7 @@ class AppModel extends ChangeNotifier {
     _disposed = true;
     _again?.cancel();
     _session?.transport.close();
+    local?.dispose();
     super.dispose();
   }
 }

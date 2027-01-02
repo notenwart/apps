@@ -11,6 +11,8 @@ serde_json = "JSON for serde: how Dart and the sealed shelf speak"
 tokio = "the asynchronous runtime the ecosystem has agreed on; kernoid's bridge runs on it"
 
 [pub]
+crypto = "SHA-256 of the notenwart that is downloaded, by the Dart team; it comes with Flutter's own packages anyway"
 flutter_lints = "the lints Flutter's own project recommends; only for the analysis"
 intl = "Dart's own package for plurals and dates, which Flutter's generated translations call"
 path_provider = "OPEN: where a platform keeps an app's data; kernoid's app kit may bring it"
+url_launcher = "opens this computer's notenwart in the browser, by the Flutter team; kernoid's shell brings it along, without a function of its own for it"

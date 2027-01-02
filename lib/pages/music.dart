@@ -11,6 +11,7 @@ import '../app/words.dart';
 import '../l10n/texts.dart';
 import 'account.dart';
 import 'bar.dart';
+import 'manage.dart';
 import 'notice.dart';
 import 'part_row.dart';
 import 'player.dart';
@@ -82,7 +83,8 @@ class _MusicPageState extends State<MusicPage> {
     final offline = _model.offline;
     if (music == null && offline == null) return const KLoading();
     final login = _model.login;
-    final endsSoon = login != null && login.expiresAt.difference(DateTime.now()) < const Duration(days: 7);
+    final local = _model.isLocal;
+    final endsSoon = login != null && !local && login.expiresAt.difference(DateTime.now()) < const Duration(days: 7);
     final search = _search.text.trim();
     final rows = <Widget>[
       if (offline != null)
@@ -100,6 +102,11 @@ class _MusicPageState extends State<MusicPage> {
             onPressed: () => _push((_) => SignInPage(model: _model)),
           ),
         ),
+      if (local)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ManageButton(model: _model),
+        ),
       if (_model.noRoom) Notice(t.noRoom, bad: true),
       if (_model.fetching case (final done, final all))
         Column(
@@ -113,7 +120,7 @@ class _MusicPageState extends State<MusicPage> {
       if (_model.outside)
         EmptyView(t.outside, icon: KIcons.users)
       else if (music != null && music.isEmpty && offline == null)
-        EmptyView(t.noEnsembles, icon: KIcons.users)
+        EmptyView(local ? t.noMusicYet : t.noEnsembles, icon: KIcons.users)
       else if (music != null && music.any((one) => one.works.isNotEmpty))
         KTextField(
           key: const ValueKey('search'),
@@ -174,13 +181,15 @@ class _MusicPageState extends State<MusicPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!searching) ...[
-              KToggleRow(
-                key: ValueKey('keep-$id'),
-                title: Text(t.keepHere),
-                subtitle: Text(t.keepHereHint),
-                value: _model.kept.contains(id),
-                onChanged: (keep) => unawaited(_model.keep(mine, keep)),
-              ),
+              // On this computer everything is here anyway.
+              if (!_model.isLocal)
+                KToggleRow(
+                  key: ValueKey('keep-$id'),
+                  title: Text(t.keepHere),
+                  subtitle: Text(t.keepHereHint),
+                  value: _model.kept.contains(id),
+                  onChanged: (keep) => unawaited(_model.keep(mine, keep)),
+                ),
               if (mine.programmes.isNotEmpty) KOverline(t.programmes),
               for (final programme in coming) _programme(context, id, programme),
               if (over.isNotEmpty)

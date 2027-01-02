@@ -638,6 +638,252 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'It knows the account and sees which parts the app fetches, and when. Whoever runs the server is responsible for that and can say what it stores.'**
   String get privacyServerText;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @whereMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is your music to be?'**
+  String get whereMusic;
+
+  /// No description provided for @onThisComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer'**
+  String get onThisComputer;
+
+  /// No description provided for @onThisComputerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A library of your own, for you alone. It needs no server and no account, and works without a connection.'**
+  String get onThisComputerHint;
+
+  /// No description provided for @onThisComputerAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a library on this computer already.'**
+  String get onThisComputerAgain;
+
+  /// No description provided for @yourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get yourName;
+
+  /// No description provided for @willFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'This fetches notenwart {version} from its release on GitHub once, about {size} MB.'**
+  String willFetch(String version, int size);
+
+  /// No description provided for @setUpHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up here'**
+  String get setUpHere;
+
+  /// No description provided for @openLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the library'**
+  String get openLibrary;
+
+  /// No description provided for @atServer.
+  ///
+  /// In en, this message translates to:
+  /// **'At a server'**
+  String get atServer;
+
+  /// No description provided for @atServerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For ensembles and music schools: you have an account at their notenwart.'**
+  String get atServerHint;
+
+  /// No description provided for @connectServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a server'**
+  String get connectServer;
+
+  /// No description provided for @localFetching.
+  ///
+  /// In en, this message translates to:
+  /// **'notenwart is being fetched.'**
+  String get localFetching;
+
+  /// No description provided for @localStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'notenwart is starting.'**
+  String get localStarting;
+
+  /// No description provided for @localMigrating.
+  ///
+  /// In en, this message translates to:
+  /// **'The library is being brought to the new version. Please do not turn off the computer.'**
+  String get localMigrating;
+
+  /// No description provided for @localKeyStore.
+  ///
+  /// In en, this message translates to:
+  /// **'notenwart is waiting for the key store of this computer. If the system asks whether it may have the key, please allow it; on a Mac choose “Always Allow”. The question may be behind this window.'**
+  String get localKeyStore;
+
+  /// No description provided for @localSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'This takes longer than usual.'**
+  String get localSlow;
+
+  /// No description provided for @localSlowMac.
+  ///
+  /// In en, this message translates to:
+  /// **'This takes longer than usual. macOS may be asking something in a window behind this one.'**
+  String get localSlowMac;
+
+  /// No description provided for @localNoKeyStore.
+  ///
+  /// In en, this message translates to:
+  /// **'notenwart did not get its key from the key store of this computer. Please try again and allow it when the system asks; the music is still there.'**
+  String get localNoKeyStore;
+
+  /// No description provided for @localPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Another program uses the port notenwart needs ({port}). Please quit it and try again.'**
+  String localPort(int port);
+
+  /// No description provided for @localInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This library is open already, perhaps in a second window of the app.'**
+  String get localInUse;
+
+  /// No description provided for @localNewerData.
+  ///
+  /// In en, this message translates to:
+  /// **'This library was last opened by a newer version. Please update the app.'**
+  String get localNewerData;
+
+  /// No description provided for @localFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'notenwart cannot read or write the folder of the library.'**
+  String get localFolder;
+
+  /// No description provided for @localEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'notenwart on this computer has stopped. The music is still there.'**
+  String get localEnded;
+
+  /// No description provided for @fetchUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'notenwart could not be fetched: there is no connection to GitHub. Nothing was changed.'**
+  String get fetchUnreachable;
+
+  /// No description provided for @fetchBrokenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The download broke off. Nothing was changed; trying again begins anew.'**
+  String get fetchBrokenOff;
+
+  /// No description provided for @fetchMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub does not give out the file right now. Please try again later.'**
+  String get fetchMissing;
+
+  /// No description provided for @fetchWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What came is not the notenwart this app was made for, so it was thrown away. Please try again; if it happens again, please report it.'**
+  String get fetchWrong;
+
+  /// No description provided for @fetchDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no room on this computer, or the app may not write there.'**
+  String get fetchDisk;
+
+  /// No description provided for @fetchUnpack.
+  ///
+  /// In en, this message translates to:
+  /// **'notenwart could not be unpacked.'**
+  String get fetchUnpack;
+
+  /// No description provided for @manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and manage music'**
+  String get manage;
+
+  /// No description provided for @manageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not be opened.'**
+  String get manageFailed;
+
+  /// No description provided for @noMusicYet.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no music here yet. Add some in the browser; it stays on this computer.'**
+  String get noMusicYet;
+
+  /// No description provided for @libraryFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'The library is in this folder:'**
+  String get libraryFolder;
+
+  /// No description provided for @libraryFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is encrypted, and its key is in the key store of this computer: a copy of the folder alone is of no use. As a backup, export the library in the browser.'**
+  String get libraryFolderHint;
+
+  /// No description provided for @leaveComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a server instead'**
+  String get leaveComputer;
+
+  /// No description provided for @leaveComputerSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop notenwart on this computer and choose again? The library stays in its folder and can be opened again.'**
+  String get leaveComputerSure;
+
+  /// No description provided for @privacyLocalText.
+  ///
+  /// In en, this message translates to:
+  /// **'If the music is on this computer, the app fetches the program notenwart once per version from GitHub, which sees the address of your connection, as with every download. After that the app talks only to that program, and both stay on this computer. Nobody else gets to know the library.'**
+  String get privacyLocalText;
+
+  /// No description provided for @localKeyGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The key of this library is not in the key store of this computer, or is another one. Without it nobody can open the library, notenwart included. If you have exported it or have a backup of the key store, you can restore it.'**
+  String get localKeyGone;
+
+  /// No description provided for @waitingKeyStore.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is waiting for the key store of this computer. If the system asks whether it may open it, please allow it. The question may be behind this window.'**
+  String get waitingKeyStore;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

@@ -7,7 +7,10 @@ import 'bar.dart';
 /// What the app sends where and keeps, in words that whoever uses it can check. It changes with what the app does.
 /// OPEN: the link to the privacy policy, which has no address yet.
 class PrivacyPage extends StatelessWidget {
-  const PrivacyPage({super.key});
+  const PrivacyPage({super.key, this.local = false});
+
+  /// Whether the app can have notenwart on this computer.
+  final bool local;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +31,7 @@ class PrivacyPage extends StatelessWidget {
                     (t.privacyDevice, t.privacyDeviceText),
                     (t.privacyEnd, t.privacyEndText),
                     (t.privacyServer, t.privacyServerText),
+                    if (local) (t.onThisComputer, t.privacyLocalText),
                   ])
                     apart(
                       KSection(

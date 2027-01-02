@@ -16,9 +16,10 @@ class Login {
     this.token,
     this.device,
     this.key,
+    this.local = false,
   });
 
-  Login.of(Uri server, NewSession session, {String? key})
+  Login.of(Uri server, NewSession session, {String? key, bool local = false})
     : this(
         server: server,
         account: session.account,
@@ -28,6 +29,7 @@ class Login {
         token: session.token,
         device: session.device,
         key: key,
+        local: local,
       );
 
   factory Login.fromJson(Map<String, Object?> json) => Login(
@@ -39,6 +41,7 @@ class Login {
     token: json['token'] as String?,
     device: json['device'] as String?,
     key: json['key'] as String?,
+    local: json['local'] == true,
   );
 
   final Uri server;
@@ -61,8 +64,18 @@ class Login {
   /// copy of the disk, say, nobody can read.
   final String? key;
 
-  Login ended() =>
-      Login(server: server, account: account, address: address, name: name, expiresAt: expiresAt, device: device);
+  /// The server is a program on this computer that the app starts (`local.dart`).
+  final bool local;
+
+  Login ended() => Login(
+    server: server,
+    account: account,
+    address: address,
+    name: name,
+    expiresAt: expiresAt,
+    device: device,
+    local: local,
+  );
 
   Login withKey(String key) => Login(
     server: server,
@@ -73,6 +86,7 @@ class Login {
     token: token,
     device: device,
     key: key,
+    local: local,
   );
 
   Map<String, Object?> toJson() => {
@@ -84,6 +98,7 @@ class Login {
     'token': ?token,
     'device': ?device,
     'key': ?key,
+    if (local) 'local': true,
   };
 
   /// The integration test keeps its login apart, so that it never touches the one of somebody who uses the app on the same

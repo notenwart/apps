@@ -236,6 +236,9 @@ class Transport {
       throw NoAnswer(Trouble.unreachable, error.message);
     } on HttpException catch (error) {
       throw NoAnswer(Trouble.unreachable, error.message);
+    } on OSError catch (error) {
+      // Dart's client says it so when the other side goes at the very moment of connecting.
+      throw NoAnswer(Trouble.unreachable, error.message);
     } on TimeoutException {
       throw const NoAnswer(Trouble.unreachable, 'timeout');
     } on FormatException {

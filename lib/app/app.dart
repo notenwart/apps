@@ -10,7 +10,10 @@ import 'package:kernoid_ui/ui.dart';
 import '../brand.dart';
 import '../l10n/texts.dart';
 import '../pages/music.dart';
+import '../pages/notice.dart';
+import '../pages/local.dart';
 import '../pages/sign_in.dart';
+import '../pages/welcome.dart';
 import 'model.dart';
 
 class NotenwartApp extends StatefulWidget {
@@ -74,13 +77,55 @@ class _NotenwartAppState extends State<NotenwartApp> {
             key: _home,
             listenable: _model,
             builder: (context, _) {
-              if (_model.starting) return const KScaffold(body: KLoading());
-              return _model.login == null ? SignInPage(model: _model) : MusicPage(model: _model);
+              if (_model.starting) return const _Starting();
+              if (_model.local?.step != null) return LocalPage(model: _model);
+              if (_model.login != null) return MusicPage(model: _model);
+              // Whoever was signed in at a server goes on there.
+              return _model.local == null || _model.before != null || _model.farewell != null
+                  ? SignInPage(model: _model)
+                  : WelcomePage(model: _model);
             },
           ),
         ),
       ),
     ),
+  );
+}
+
+/// While the app finds out who is signed in. That takes no time, unless the system asks the person about its key store.
+class _Starting extends StatefulWidget {
+  const _Starting();
+
+  @override
+  State<_Starting> createState() => _StartingState();
+}
+
+class _StartingState extends State<_Starting> {
+  bool _slow = false;
+  late final _timer = Timer(const Duration(seconds: 4), () => setState(() => _slow = true));
+
+  @override
+  void initState() {
+    super.initState();
+    _timer;
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => KScaffold(
+    body: _slow
+        ? Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Padding(padding: const EdgeInsets.all(24), child: Notice(Texts.of(context).waitingKeyStore)),
+            ),
+          )
+        : const KLoading(),
   );
 }
 

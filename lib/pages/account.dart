@@ -5,11 +5,13 @@ import 'package:kernoid_shell/app/appearance.dart';
 import 'package:kernoid_shell/kernoid_shell.dart' show LicensesSection;
 import 'package:kernoid_ui/ui.dart';
 
+import '../app/login.dart';
 import '../app/model.dart';
 import '../app/version.dart';
 import '../app/words.dart';
 import '../l10n/texts.dart';
 import 'bar.dart';
+import 'manage.dart';
 import 'privacy.dart';
 import 'sign_in.dart';
 
@@ -22,6 +24,45 @@ class AccountPage extends StatelessWidget {
   Future<void> _signOut(BuildContext context) async {
     final t = Texts.of(context);
     if (await confirmAction(context, text: t.signOutSure, confirm: t.signOut, danger: true)) await model.signOut();
+  }
+
+  Future<void> _leave(BuildContext context) async {
+    final t = Texts.of(context);
+    if (await confirmAction(context, text: t.leaveComputerSure, confirm: t.leaveComputer)) {
+      await model.leaveThisComputer();
+    }
+  }
+
+  Widget _thisComputer(BuildContext context, Texts t, Login login) {
+    final k = context.k;
+    return KSection(
+      title: t.onThisComputer,
+      icon: KIcons.hardDrive,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(login.name, style: KText.heading(k)),
+          const SizedBox(height: 12),
+          Text(t.libraryFolder, style: KText.body(k)),
+          Text(model.local!.data.path, style: KText.mono(k)),
+          Text(t.libraryFolderHint, style: KText.small(k)),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              ManageButton(model: model),
+              KButton(
+                key: const ValueKey('leave-computer'),
+                label: t.leaveComputer,
+                icon: KIcons.globe,
+                onPressed: () => unawaited(_leave(context)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -42,7 +83,9 @@ class AccountPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (login != null)
+                    if (login != null && login.local)
+                      apart(_thisComputer(context, t, login))
+                    else if (login != null)
                       apart(
                         KSection(
                           title: t.signedInAs,
@@ -126,7 +169,8 @@ class AccountPage extends StatelessWidget {
                             key: const ValueKey('privacy'),
                             label: t.privacyNetwork,
                             onPressed: () => unawaited(
-                              Navigator.of(context).push(KPageRoute<void>(builder: (_) => const PrivacyPage())),
+                              Navigator.of(context)
+                                  .push(KPageRoute<void>(builder: (_) => PrivacyPage(local: model.local != null))),
                             ),
                           ),
                         ),

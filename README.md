@@ -23,6 +23,26 @@ A [falkOSS](https://falkoss.org) project.
 
 It does not manage or upload music, and does not write on parts. For those there is notenwart's web app.
 
+## On this computer
+
+**Not in a release yet:** it comes with notenwart 0.3, the first to have programs to download. Until then the app does not offer it.
+
+On macOS, Windows and Linux the first start asks where the music is to be: **at a server**, as before, or **on this computer**,
+for one person alone, without a server, an account or a connection.
+
+- **What the app does for it:** it fetches the program notenwart once per version from
+  [its releases](https://github.com/notenwart/notenwart/releases), takes it only if size and SHA-256 are those the app was
+  built with, starts it, and ends it when the app ends. Nothing runs without the app. If the download breaks off, the app says so and
+  nothing has changed.
+- **Adding and managing music** happens in the browser: *Add and manage music* opens this computer's notenwart there, signed in. It
+  works while the app is open.
+- **Where it is:** in a folder that *Account and settings* names, encrypted. The key is in the system's key store: a copy of the
+  folder alone is of no use, and without the key nobody can open it. The app never deletes the library, and makes no new key for one
+  that is there.
+- **Updates** come with the app: a new one fetches the notenwart that belongs to it. Without a connection the one from before goes on,
+  if it is of the same line (0.3.x).
+- Nobody else can reach it: it answers on the computer itself only, at port 8049, and only to whom the app gives a session.
+
 | Key | What it does |
 |---|---|
 | → ↓ Page Down, Space, Enter | the next page |
@@ -75,7 +95,7 @@ instead of failing.
   device.
 - **They go** when you sign out, when another account signs in, when the session ends (after 30 days at most), and when the
   server says that a part is no longer yours. Without a connection the app cannot know the last; it happens at the next one.
-- The app connects to your server and to nothing else. No telemetry.
+- The app connects to your server and to nothing else; for a library on this computer, to GitHub to fetch the program. No telemetry.
 
 ## Building it
 
@@ -97,9 +117,13 @@ It needs macOS 27, iOS 27, Android 13, or a Linux with GTK 3.
 | `lib/api/` | the API: addresses, sessions, HTTP |
 | `lib/app/` | who is signed in, what is kept, how a PDF is drawn |
 | [rust/](rust/), [rust_builder/](rust_builder/) | the native library: kernoid's bridge, and what seals and opens the files |
+| `lib/local/` | a program beside the app: fetched, checked, started and ended; `release.g.dart` says which, made by [tool/pin_notenwart.dart](tool/pin_notenwart.dart) |
 | `lib/pages/` | the pages, built from `kernoid_ui` |
 | `lib/l10n/` | the texts (`notenwart_*.arb`) and what is generated from them |
 | `integration_test/`, [tool/try.dart](tool/try.dart) | the whole app against a notenwart that runs |
+
+To work on *On this computer* without a release, name a program: `--dart-define=NOTENWART_PROGRAM=<path>`. That can be a notenwart, or
+the stand-in the tests use, which says the same and has one piece (`dart compile exe test/fake_notenwart.dart -o build/notenwart`).
 
 The design system, the shared texts, the key store and the drawing of PDFs (hayro) come from
 [kernoid](https://github.com/kernoid/kernoid)'s app kit, under MIT.

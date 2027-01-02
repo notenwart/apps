@@ -13,9 +13,12 @@ import 'privacy.dart';
 
 /// Server, address, password, and the second factor if the account has one.
 class SignInPage extends StatefulWidget {
-  const SignInPage({super.key, required this.model});
+  const SignInPage({super.key, required this.model, this.onBack});
 
   final AppModel model;
+
+  /// Back to the choice of where the music is, if there is one.
+  final VoidCallback? onBack;
 
   @override
   State<SignInPage> createState() => _SignInPageState();
@@ -172,9 +175,22 @@ class _SignInPageState extends State<SignInPage> {
                       label: t.privacy,
                       tone: KTone.quiet,
                       expand: true,
-                      onPressed: () =>
-                          unawaited(Navigator.of(context).push(KPageRoute<void>(builder: (_) => const PrivacyPage()))),
+                      onPressed: () => unawaited(
+                        Navigator.of(context)
+                            .push(KPageRoute<void>(builder: (_) => PrivacyPage(local: widget.model.local != null))),
+                      ),
                     ),
+                    if (widget.onBack case final onBack?) ...[
+                      const SizedBox(height: 10),
+                      KButton(
+                        key: const ValueKey('other-place'),
+                        label: t.back,
+                        icon: KIcons.chevronLeft,
+                        tone: KTone.quiet,
+                        expand: true,
+                        onPressed: _busy ? null : onBack,
+                      ),
+                    ],
                   ],
                 ),
               ),

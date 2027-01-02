@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- **On this computer:** on macOS, Windows and Linux the music can be on the computer itself, for one person, without a server and an
+  account. The first start asks. The app fetches notenwart, checks it, starts and ends it; music is added and managed in the browser.
+  **OPEN:** it is offered only once notenwart has a release with programs, which the app then names.
+- If the system's key store asks something while the app starts, the app says that it waits for that.
+- **macOS:** the app runs without Apple's App Sandbox, which would not let it start notenwart. Its folder is another one because of
+  that: after the update the ensembles to keep on the device have to be chosen again.
+
 ## [0.2.2] – 2027-01-02
 
 The first version with packages to download: for macOS, Windows, Linux and Android. It belongs to notenwart 0.2.x and was tried

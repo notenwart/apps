@@ -314,4 +314,141 @@ class TextsEn extends Texts {
   @override
   String get privacyServerText =>
       'It knows the account and sees which parts the app fetches, and when. Whoever runs the server is responsible for that and can say what it stores.';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get whereMusic => 'Where is your music to be?';
+
+  @override
+  String get onThisComputer => 'On this computer';
+
+  @override
+  String get onThisComputerHint =>
+      'A library of your own, for you alone. It needs no server and no account, and works without a connection.';
+
+  @override
+  String get onThisComputerAgain => 'There is a library on this computer already.';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String willFetch(String version, int size) {
+    return 'This fetches notenwart $version from its release on GitHub once, about $size MB.';
+  }
+
+  @override
+  String get setUpHere => 'Set up here';
+
+  @override
+  String get openLibrary => 'Open the library';
+
+  @override
+  String get atServer => 'At a server';
+
+  @override
+  String get atServerHint => 'For ensembles and music schools: you have an account at their notenwart.';
+
+  @override
+  String get connectServer => 'Connect to a server';
+
+  @override
+  String get localFetching => 'notenwart is being fetched.';
+
+  @override
+  String get localStarting => 'notenwart is starting.';
+
+  @override
+  String get localMigrating => 'The library is being brought to the new version. Please do not turn off the computer.';
+
+  @override
+  String get localKeyStore =>
+      'notenwart is waiting for the key store of this computer. If the system asks whether it may have the key, please allow it; on a Mac choose “Always Allow”. The question may be behind this window.';
+
+  @override
+  String get localSlow => 'This takes longer than usual.';
+
+  @override
+  String get localSlowMac => 'This takes longer than usual. macOS may be asking something in a window behind this one.';
+
+  @override
+  String get localNoKeyStore =>
+      'notenwart did not get its key from the key store of this computer. Please try again and allow it when the system asks; the music is still there.';
+
+  @override
+  String localPort(int port) {
+    return 'Another program uses the port notenwart needs ($port). Please quit it and try again.';
+  }
+
+  @override
+  String get localInUse => 'This library is open already, perhaps in a second window of the app.';
+
+  @override
+  String get localNewerData => 'This library was last opened by a newer version. Please update the app.';
+
+  @override
+  String get localFolder => 'notenwart cannot read or write the folder of the library.';
+
+  @override
+  String get localEnded => 'notenwart on this computer has stopped. The music is still there.';
+
+  @override
+  String get fetchUnreachable =>
+      'notenwart could not be fetched: there is no connection to GitHub. Nothing was changed.';
+
+  @override
+  String get fetchBrokenOff => 'The download broke off. Nothing was changed; trying again begins anew.';
+
+  @override
+  String get fetchMissing => 'GitHub does not give out the file right now. Please try again later.';
+
+  @override
+  String get fetchWrong =>
+      'What came is not the notenwart this app was made for, so it was thrown away. Please try again; if it happens again, please report it.';
+
+  @override
+  String get fetchDisk => 'There is no room on this computer, or the app may not write there.';
+
+  @override
+  String get fetchUnpack => 'notenwart could not be unpacked.';
+
+  @override
+  String get manage => 'Add and manage music';
+
+  @override
+  String get manageFailed => 'The browser could not be opened.';
+
+  @override
+  String get noMusicYet => 'There is no music here yet. Add some in the browser; it stays on this computer.';
+
+  @override
+  String get libraryFolder => 'The library is in this folder:';
+
+  @override
+  String get libraryFolderHint =>
+      'It is encrypted, and its key is in the key store of this computer: a copy of the folder alone is of no use. As a backup, export the library in the browser.';
+
+  @override
+  String get leaveComputer => 'Use a server instead';
+
+  @override
+  String get leaveComputerSure =>
+      'Stop notenwart on this computer and choose again? The library stays in its folder and can be opened again.';
+
+  @override
+  String get privacyLocalText =>
+      'If the music is on this computer, the app fetches the program notenwart once per version from GitHub, which sees the address of your connection, as with every download. After that the app talks only to that program, and both stay on this computer. Nobody else gets to know the library.';
+
+  @override
+  String get localKeyGone =>
+      'The key of this library is not in the key store of this computer, or is another one. Without it nobody can open the library, notenwart included. If you have exported it or have a backup of the key store, you can restore it.';
+
+  @override
+  String get waitingKeyStore =>
+      'The app is waiting for the key store of this computer. If the system asks whether it may open it, please allow it. The question may be behind this window.';
 }

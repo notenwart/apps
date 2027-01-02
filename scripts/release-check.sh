@@ -40,6 +40,12 @@ if [ "${own%.*}" != "${notenwart%.*}" ] || [ "${own##*.}" -lt "${notenwart##*.}"
   problem lib/api/api.g.dart "is the API of notenwart ${notenwart:-(none)}, which $version does not belong to"
 fi
 
+# The notenwart the app brings to a computer is of the same line; 0.0.0 stands for none yet.
+brought=$(sed -n "s/.*version: '\([0-9.]*\)'.*/\1/p" lib/local/release.g.dart)
+if [ "$brought" != 0.0.0 ] && [ "${own%.*}" != "${brought%.*}" ]; then
+  problem lib/local/release.g.dart "brings notenwart ${brought:-(none)}, which $version does not belong to"
+fi
+
 # The version has its section in the changelog, the newest, with the day of the release and something in it.
 heading=$(grep '^## ' CHANGELOG.md | grep -v -m 1 '^## \[Unreleased\]' || true)
 if [[ "$heading " != "## [$version] "* ]]; then

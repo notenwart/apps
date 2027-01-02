@@ -326,4 +326,142 @@ class TextsPl extends Texts {
   @override
   String get privacyServerText =>
       'Zna konto i widzi, które głosy aplikacja pobiera i kiedy. Odpowiada za to osoba lub instytucja prowadząca serwer; ona też może powiedzieć, co serwer przechowuje.';
+
+  @override
+  String get back => 'Wstecz';
+
+  @override
+  String get cancel => 'Anuluj';
+
+  @override
+  String get whereMusic => 'Gdzie mają być nuty?';
+
+  @override
+  String get onThisComputer => 'Na tym komputerze';
+
+  @override
+  String get onThisComputerHint =>
+      'Własna biblioteka, tylko dla ciebie. Nie potrzebuje serwera ani konta i działa też bez połączenia.';
+
+  @override
+  String get onThisComputerAgain => 'Na tym komputerze jest już biblioteka.';
+
+  @override
+  String get yourName => 'Twoje imię';
+
+  @override
+  String willFetch(String version, int size) {
+    return 'W tym celu raz zostanie pobrany notenwart $version z jego wydania na GitHubie, około $size MB.';
+  }
+
+  @override
+  String get setUpHere => 'Utwórz tutaj';
+
+  @override
+  String get openLibrary => 'Otwórz bibliotekę';
+
+  @override
+  String get atServer => 'Na serwerze';
+
+  @override
+  String get atServerHint => 'Dla zespołów i szkół muzycznych: masz konto w ich notenwart.';
+
+  @override
+  String get connectServer => 'Połącz z serwerem';
+
+  @override
+  String get localFetching => 'Trwa pobieranie notenwart.';
+
+  @override
+  String get localStarting => 'notenwart się uruchamia.';
+
+  @override
+  String get localMigrating => 'Biblioteka jest przenoszona do nowej wersji. Nie wyłączaj komputera.';
+
+  @override
+  String get localKeyStore =>
+      'notenwart czeka na magazyn kluczy tego komputera. Jeśli system zapyta, czy może otrzymać klucz, zezwól na to, a na Macu wybierz „Zawsze pozwalaj”. Pytanie może być za tym oknem.';
+
+  @override
+  String get localSlow => 'Trwa to dłużej niż zwykle.';
+
+  @override
+  String get localSlowMac => 'Trwa to dłużej niż zwykle. Być może macOS pyta o coś w oknie za tym.';
+
+  @override
+  String get localNoKeyStore =>
+      'notenwart nie otrzymał swojego klucza z magazynu kluczy tego komputera. Spróbuj ponownie i zezwól, gdy system zapyta. Nuty nadal są na miejscu.';
+
+  @override
+  String localPort(int port) {
+    return 'Inny program zajmuje port potrzebny notenwart ($port). Zamknij go i spróbuj ponownie.';
+  }
+
+  @override
+  String get localInUse => 'Ta biblioteka jest już otwarta, być może w drugim oknie aplikacji.';
+
+  @override
+  String get localNewerData => 'Ta biblioteka była ostatnio otwarta w nowszej wersji. Zaktualizuj aplikację.';
+
+  @override
+  String get localFolder => 'notenwart nie może czytać ani zapisywać w folderze biblioteki.';
+
+  @override
+  String get localEnded => 'notenwart na tym komputerze się zatrzymał. Nuty nadal są na miejscu.';
+
+  @override
+  String get fetchUnreachable =>
+      'Nie udało się pobrać notenwart: brak połączenia z GitHubem. Nic nie zostało zmienione.';
+
+  @override
+  String get fetchBrokenOff =>
+      'Pobieranie zostało przerwane. Nic nie zostało zmienione; nowa próba zacznie się od początku.';
+
+  @override
+  String get fetchMissing => 'GitHub nie udostępnia teraz pliku. Spróbuj ponownie później.';
+
+  @override
+  String get fetchWrong =>
+      'To, co dotarło, nie jest notenwart, dla którego powstała ta aplikacja, i zostało odrzucone. Spróbuj ponownie i zgłoś, jeśli się powtórzy.';
+
+  @override
+  String get fetchDisk => 'Na tym komputerze nie ma miejsca albo aplikacja nie może tam zapisywać.';
+
+  @override
+  String get fetchUnpack => 'Nie udało się rozpakować notenwart.';
+
+  @override
+  String get manage => 'Dodawaj nuty i zarządzaj nimi';
+
+  @override
+  String get manageFailed => 'Nie udało się otworzyć przeglądarki.';
+
+  @override
+  String get noMusicYet => 'Nie ma tu jeszcze nut. Można je dodać w przeglądarce; zostaną na tym komputerze.';
+
+  @override
+  String get libraryFolder => 'Biblioteka jest w tym folderze:';
+
+  @override
+  String get libraryFolderHint =>
+      'Jest zaszyfrowana, a klucz jest w magazynie kluczy tego komputera: sama kopia folderu nic nie da. Aby mieć kopię zapasową, wyeksportuj bibliotekę w przeglądarce.';
+
+  @override
+  String get leaveComputer => 'Użyj zamiast tego serwera';
+
+  @override
+  String get leaveComputerSure =>
+      'Zakończyć notenwart na tym komputerze i wybrać ponownie? Biblioteka pozostanie w swoim folderze i można ją znowu otworzyć.';
+
+  @override
+  String get privacyLocalText =>
+      'Jeśli nuty są na tym komputerze, aplikacja pobiera program notenwart z GitHuba raz na wersję. GitHub widzi przy tym adres połączenia, jak przy każdym pobieraniu. Potem aplikacja rozmawia tylko z tym programem i oboje pozostają na komputerze. Nikt inny nie dowie się o bibliotece.';
+
+  @override
+  String get localKeyGone =>
+      'Klucza tej biblioteki nie ma w magazynie kluczy tego komputera albo jest inny. Bez niego nikt nie otworzy biblioteki, także notenwart. Można ją przywrócić z eksportu lub z kopii zapasowej magazynu kluczy.';
+
+  @override
+  String get waitingKeyStore =>
+      'Aplikacja czeka na magazyn kluczy tego urządzenia. Jeśli system zapyta, czy może go otworzyć, zezwól. Pytanie może być za tym oknem.';
 }
