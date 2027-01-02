@@ -47,10 +47,7 @@ class LocalMusic extends ChangeNotifier {
     yield LicenseEntryWithLineBreaks(const [
       'notenwart (program on this computer)',
     ], '${await text('SOURCE.txt').readAsString()}\n\n${await text('LICENSE').readAsString()}');
-    for (final name in ['licenses.txt', 'web-app-licenses.txt']) {
-      if (!await text(name).exists()) continue;
-      yield LicenseEntryWithLineBreaks(const ['notenwart: what others made'], await text(name).readAsString());
-    }
+    yield LicenseEntryWithLineBreaks(const ['notenwart: what others made'], await text('licenses.txt').readAsString());
   }
 
   /// Always the same, since the browser keeps what it knows of a notenwart by its address.

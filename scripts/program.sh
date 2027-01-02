@@ -145,9 +145,10 @@ put() { # release or try, folder with the program and its texts, app
     rm -rf "$texts"
     mkdir "$texts"
   fi
-  for file in SOURCE.txt LICENSE licenses.txt web-app-licenses.txt; do
+  for file in SOURCE.txt LICENSE licenses.txt; do
     [ ! -f "$from/$file" ] || install -m 644 "$from/$file" "$texts/"
   done
+  [ ! -d "$from/LICENSES" ] || cp -R "$from/LICENSES" "$texts/"
   [[ "$app" == *.app ]] || return 0
 
   # From the inside to the outside: a signature holds what is in the app by its own. The program takes the App Sandbox of the app
