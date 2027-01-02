@@ -4,6 +4,7 @@
 
 - **On this computer:** on macOS, Windows and Linux the music can be on the computer itself, for one person, without a server and an
   account. The first start asks. The app fetches notenwart, checks it, starts and ends it; music is added and managed in the browser.
+  If the library's key is gone, a new one can be begun and an export read into it; the old one is put beside, not deleted.
   **OPEN:** it is offered only once notenwart has a release with programs, which the app then names.
 - If the system's key store asks something while the app starts, the app says that it waits for that.
 - **macOS:** the app runs without Apple's App Sandbox, which would not let it start notenwart. Its folder is another one because of

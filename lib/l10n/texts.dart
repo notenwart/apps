@@ -852,7 +852,7 @@ abstract class Texts {
   /// No description provided for @libraryFolderHint.
   ///
   /// In en, this message translates to:
-  /// **'It is encrypted, and its key is in the key store of this computer: a copy of the folder alone is of no use. As a backup, export the library in the browser.'**
+  /// **'It is encrypted, and its key is in the key store of this computer: a copy of the folder alone is of no use. As a backup, export the library in the browser. The exported file is not encrypted: keep it where nobody else gets at it.'**
   String get libraryFolderHint;
 
   /// No description provided for @leaveComputer.
@@ -890,6 +890,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'My music'**
   String get myMusic;
+
+  /// No description provided for @localAnew.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin a new library'**
+  String get localAnew;
+
+  /// No description provided for @localAnewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A new library can take in what was exported from this one: in the browser, under Settings. This one is not deleted, but put beside this folder:'**
+  String get localAnewHint;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

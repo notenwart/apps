@@ -39,6 +39,8 @@ for one person alone, without a server, an account or a connection.
 - **Where it is:** in a folder that *Account and settings* names, encrypted. The key is in the system's key store: a copy of the
   folder alone is of no use, and without the key nobody can open it. The app never deletes the library, and makes no new key for one
   that is there.
+- **Backup:** *Export library* in the browser, under *Settings*. The file is not encrypted. A new library on this or another computer,
+  or one on a server, can read it in. If the key is gone, the app offers to begin a new library and puts the old one beside it.
 - **Updates** come with the app: a new one fetches the notenwart that belongs to it. Without a connection the one from before goes on,
   if it is of the same line (0.3.x).
 - Nobody else can reach it: it answers on the computer itself only, at port 8049, and only to whom the app gives a session.

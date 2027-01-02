@@ -99,6 +99,26 @@ class LocalMusic extends ChangeNotifier {
   /// Whether there is a library here from before.
   bool get hasLibrary => data.existsSync() && data.listSync().isNotEmpty;
 
+  /// Whether it is the library's key that is missing: then trying again does not help, unless somebody brings the key back.
+  bool get keyGone => switch (trouble) {
+    ProgramEnded(code: 'key') => true,
+    _ => false,
+  };
+
+  /// Puts a library that nobody can open beside, so that there is room for a new one. Nothing of it is deleted: its key may turn
+  /// up in a backup.
+  Future<void> setAside() async {
+    await close();
+    if (!hasLibrary) return;
+    final now = DateTime.now().toIso8601String().substring(0, 19).replaceAll(':', '-');
+    for (var tries = 1; ; tries++) {
+      final beside = Directory('${data.path}-$now${tries == 1 ? '' : '-$tries'}');
+      if (beside.existsSync()) continue;
+      await data.rename(beside.path);
+      return;
+    }
+  }
+
   void _show(LocalStep? now, {Object? why}) {
     _silence?.cancel();
     slow = false;

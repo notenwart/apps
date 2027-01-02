@@ -126,11 +126,13 @@
   "manageFailed": "Der Browser ließ sich nicht öffnen.",
   "noMusicYet": "Hier sind noch keine Noten. Im Browser lassen sie sich hinzufügen; sie bleiben auf diesem Rechner.",
   "libraryFolder": "Die Bibliothek liegt in diesem Ordner:",
-  "libraryFolderHint": "Sie ist verschlüsselt, und der Schlüssel steht im Schlüsselbund dieses Rechners: Eine Kopie des Ordners allein nützt nichts. Zur Sicherung die Bibliothek im Browser exportieren.",
+  "libraryFolderHint": "Sie ist verschlüsselt, und der Schlüssel steht im Schlüsselbund dieses Rechners: Eine Kopie des Ordners allein nützt nichts. Zur Sicherung die Bibliothek im Browser exportieren. Die Datei ist nicht verschlüsselt: Bewahre sie dort auf, wo sonst niemand herankommt.",
   "leaveComputer": "Stattdessen einen Server nutzen",
   "leaveComputerSure": "notenwart auf diesem Rechner beenden und neu wählen? Die Bibliothek bleibt in ihrem Ordner und lässt sich wieder öffnen.",
   "privacyLocalText": "Liegen die Noten auf diesem Rechner, lädt die App das Programm notenwart einmal je Version von GitHub. GitHub sieht dabei wie bei jedem Download die Adresse des Anschlusses. Danach spricht die App nur mit diesem Programm, und beide bleiben auf dem Rechner. Sonst erfährt niemand etwas von der Bibliothek.",
   "localKeyGone": "Der Schlüssel dieser Bibliothek ist nicht im Schlüsselbund dieses Rechners, oder es ist ein anderer. Ohne ihn kann niemand die Bibliothek öffnen, auch notenwart nicht. Mit einem Export oder einer Sicherung des Schlüsselbunds lässt sie sich wiederherstellen.",
   "waitingKeyStore": "Die App wartet auf den Schlüsselbund dieses Geräts. Fragt das System, ob sie ihn öffnen darf, bitte erlauben. Die Frage kann hinter diesem Fenster liegen.",
-  "myMusic": "Meine Noten"
+  "myMusic": "Meine Noten",
+  "localAnew": "Neue Bibliothek beginnen",
+  "localAnewHint": "Eine neue Bibliothek kann einen Export von dieser importieren: im Browser unter Einstellungen. Diese hier wird nicht gelöscht, sondern neben diesen Ordner gelegt:"
 }

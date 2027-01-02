@@ -213,6 +213,17 @@ class AppModel extends ChangeNotifier {
     await local?.close();
   }
 
+  /// Begins again on this computer, as the library there cannot be opened: it is put beside, and the first page asks anew.
+  Future<void> beginAnew() async {
+    try {
+      await local!.setAside();
+    } on FileSystemException catch (error) {
+      local!.failed(error);
+      return;
+    }
+    await leaveThisComputer();
+  }
+
   /// An address for the browser, where music is added and managed: this computer's notenwart, signed in.
   Future<Uri> browser() => local!.browser(_session!.transport);
 

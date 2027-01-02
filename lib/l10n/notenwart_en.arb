@@ -235,11 +235,13 @@
   "manageFailed": "The browser could not be opened.",
   "noMusicYet": "There is no music here yet. Add some in the browser; it stays on this computer.",
   "libraryFolder": "The library is in this folder:",
-  "libraryFolderHint": "It is encrypted, and its key is in the key store of this computer: a copy of the folder alone is of no use. As a backup, export the library in the browser.",
+  "libraryFolderHint": "It is encrypted, and its key is in the key store of this computer: a copy of the folder alone is of no use. As a backup, export the library in the browser. The exported file is not encrypted: keep it where nobody else gets at it.",
   "leaveComputer": "Use a server instead",
   "leaveComputerSure": "Stop notenwart on this computer and choose again? The library stays in its folder and can be opened again.",
   "privacyLocalText": "If the music is on this computer, the app fetches the program notenwart once per version from GitHub, which sees the address of your connection, as with every download. After that the app talks only to that program, and both stay on this computer. Nobody else gets to know the library.",
   "localKeyGone": "The key of this library is not in the key store of this computer, or is another one. Without it nobody can open the library, notenwart included. If you have exported it or have a backup of the key store, you can restore it.",
   "waitingKeyStore": "The app is waiting for the key store of this computer. If the system asks whether it may open it, please allow it. The question may be behind this window.",
-  "myMusic": "My music"
+  "myMusic": "My music",
+  "localAnew": "Begin a new library",
+  "localAnewHint": "A new library can take in what was exported from this one: in the browser, under Settings. This one is not deleted, but put beside this folder:"
 }

@@ -39,6 +39,12 @@ class LocalPage extends StatelessWidget {
                   if (failed) ...[
                     Notice(localText(t, local.trouble), key: const ValueKey('local-failed'), bad: true),
                     if (about != null) ...[const SizedBox(height: 10), Text(about, style: KText.mono(k))],
+                    if (local.keyGone) ...[
+                      const SizedBox(height: 12),
+                      Text(t.localAnewHint, style: KText.small(k)),
+                      const SizedBox(height: 4),
+                      Text(local.data.path, style: KText.mono(k)),
+                    ],
                   ] else ...[
                     Semantics(
                       liveRegion: true,
@@ -64,6 +70,15 @@ class LocalPage extends StatelessWidget {
                       tone: KTone.primary,
                       expand: true,
                       onPressed: () => unawaited(model.useThisComputer()),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (failed && local.keyGone) ...[
+                    KButton(
+                      key: const ValueKey('local-anew'),
+                      label: t.localAnew,
+                      expand: true,
+                      onPressed: () => unawaited(model.beginAnew()),
                     ),
                     const SizedBox(height: 10),
                   ],

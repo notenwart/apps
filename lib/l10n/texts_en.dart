@@ -431,7 +431,7 @@ class TextsEn extends Texts {
 
   @override
   String get libraryFolderHint =>
-      'It is encrypted, and its key is in the key store of this computer: a copy of the folder alone is of no use. As a backup, export the library in the browser.';
+      'It is encrypted, and its key is in the key store of this computer: a copy of the folder alone is of no use. As a backup, export the library in the browser. The exported file is not encrypted: keep it where nobody else gets at it.';
 
   @override
   String get leaveComputer => 'Use a server instead';
@@ -454,4 +454,11 @@ class TextsEn extends Texts {
 
   @override
   String get myMusic => 'My music';
+
+  @override
+  String get localAnew => 'Begin a new library';
+
+  @override
+  String get localAnewHint =>
+      'A new library can take in what was exported from this one: in the browser, under Settings. This one is not deleted, but put beside this folder:';
 }

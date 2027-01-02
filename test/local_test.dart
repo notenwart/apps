@@ -349,6 +349,24 @@ void main() {
       expect(model.login!.name, 'Tim');
     });
 
+    test('a library whose key is gone can be put beside for a new one', () async {
+      Directory('${root.path}/local/data').createSync(recursive: true);
+      File('${root.path}/local/data/notenwart.db').writeAsStringSync('sealed');
+      await model.start();
+      await model.useThisComputer();
+      expect(model.local!.keyGone, isTrue);
+      await model.beginAnew();
+      expect(model.local!.step, isNull);
+      expect(model.local!.hasLibrary, isFalse);
+      final beside = Directory('${root.path}/local')
+          .listSync()
+          .whereType<Directory>()
+          .where((d) => d.path.contains('data-'));
+      expect(File('${beside.single.path}/notenwart.db').readAsStringSync(), 'sealed');
+      await model.useThisComputer(name: 'Tim', library: 'Notes');
+      expect(model.login!.local, isTrue);
+    });
+
     test('a key store that does not open is said, and nothing is made', () async {
       KeyStore.instance = _Locked();
       await model.local!.open(name: 'Tim', language: 'en');

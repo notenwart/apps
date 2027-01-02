@@ -445,7 +445,7 @@ class TextsDe extends Texts {
 
   @override
   String get libraryFolderHint =>
-      'Sie ist verschlüsselt, und der Schlüssel steht im Schlüsselbund dieses Rechners: Eine Kopie des Ordners allein nützt nichts. Zur Sicherung die Bibliothek im Browser exportieren.';
+      'Sie ist verschlüsselt, und der Schlüssel steht im Schlüsselbund dieses Rechners: Eine Kopie des Ordners allein nützt nichts. Zur Sicherung die Bibliothek im Browser exportieren. Die Datei ist nicht verschlüsselt: Bewahre sie dort auf, wo sonst niemand herankommt.';
 
   @override
   String get leaveComputer => 'Stattdessen einen Server nutzen';
@@ -468,4 +468,11 @@ class TextsDe extends Texts {
 
   @override
   String get myMusic => 'Meine Noten';
+
+  @override
+  String get localAnew => 'Neue Bibliothek beginnen';
+
+  @override
+  String get localAnewHint =>
+      'Eine neue Bibliothek kann einen Export von dieser importieren: im Browser unter Einstellungen. Diese hier wird nicht gelöscht, sondern neben diesen Ordner gelegt:';
 }

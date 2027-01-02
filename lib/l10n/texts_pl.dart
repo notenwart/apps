@@ -444,7 +444,7 @@ class TextsPl extends Texts {
 
   @override
   String get libraryFolderHint =>
-      'Jest zaszyfrowana, a klucz jest w magazynie kluczy tego komputera: sama kopia folderu nic nie da. Aby mieć kopię zapasową, wyeksportuj bibliotekę w przeglądarce.';
+      'Jest zaszyfrowana, a klucz jest w magazynie kluczy tego komputera: sama kopia folderu nic nie da. Aby mieć kopię zapasową, wyeksportuj bibliotekę w przeglądarce. Plik nie jest zaszyfrowany: trzymaj go tam, gdzie nikt inny nie ma dostępu.';
 
   @override
   String get leaveComputer => 'Użyj zamiast tego serwera';
@@ -467,4 +467,11 @@ class TextsPl extends Texts {
 
   @override
   String get myMusic => 'Moje nuty';
+
+  @override
+  String get localAnew => 'Zacznij nową bibliotekę';
+
+  @override
+  String get localAnewHint =>
+      'Do nowej biblioteki można zaimportować plik wyeksportowany z tej: w przeglądarce, w ustawieniach. Ta nie zostanie usunięta, lecz odłożona obok tego folderu:';
 }
