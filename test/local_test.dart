@@ -26,14 +26,27 @@ Future<void> until(bool Function() so, [String? what]) async {
   }
 }
 
+/// Whether somebody takes a connection there. Nobody does if it is refused, or reset: then the program went at the very moment of
+/// connecting, which Dart says with a bare [OSError]. Anything else is not known to mean that, and fails the test.
 Future<bool> answers(int port) async {
   try {
     (await Socket.connect(InternetAddress.loopbackIPv4, port)).destroy();
     return true;
-  } on SocketException {
-    return false;
+  } on SocketException catch (error) {
+    if (_nobody.contains(error.osError?.errorCode)) return false;
+    rethrow;
+  } on OSError catch (error) {
+    if (_nobody.contains(error.errorCode)) return false;
+    rethrow;
   }
 }
+
+/// Refused and reset, as the system counts them.
+final _nobody = Platform.isMacOS
+    ? const {61, 54}
+    : Platform.isWindows
+    ? const {10061, 1225, 10054, 64}
+    : const {111, 104};
 
 class _Locked implements KeyStore {
   @override
