@@ -40,10 +40,12 @@ if [ "${own%.*}" != "${notenwart%.*}" ] || [ "${own##*.}" -lt "${notenwart##*.}"
   problem lib/api/api.g.dart "is the API of notenwart ${notenwart:-(none)}, which $version does not belong to"
 fi
 
-# The notenwart the app brings to a computer is of the same line; 0.0.0 stands for none yet.
-brought=$(sed -n "s/.*version: '\([0-9.]*\)'.*/\1/p" lib/local/release.g.dart)
-if [ "$brought" != 0.0.0 ] && [ "${own%.*}" != "${brought%.*}" ]; then
-  problem lib/local/release.g.dart "brings notenwart ${brought:-(none)}, which $version does not belong to"
+# The notenwart that comes with the apps for desktops is of the same line, and there for each of them.
+brought=$(jq -r '.version // empty' program.json)
+if [ "${own%.*}" != "${brought%.*}" ]; then
+  problem program.json "names notenwart ${brought:-(none)}, which $version does not belong to: scripts/program.sh pin <version>"
+elif [ "$(jq -r '.archives | keys | join(" ")' program.json)" != "linux-arm64 linux-x64 macos windows" ]; then
+  problem program.json "does not have an archive for each desktop"
 fi
 
 # The version has its section in the changelog, the newest, with the day of the release and something in it.

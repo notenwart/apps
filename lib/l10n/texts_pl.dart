@@ -350,11 +350,6 @@ class TextsPl extends Texts {
   String get yourName => 'Twoje imię';
 
   @override
-  String willFetch(String version, int size) {
-    return 'W tym celu raz zostanie pobrany notenwart $version z jego wydania na GitHubie, około $size MB.';
-  }
-
-  @override
   String get setUpHere => 'Utwórz tutaj';
 
   @override
@@ -368,9 +363,6 @@ class TextsPl extends Texts {
 
   @override
   String get connectServer => 'Połącz z serwerem';
-
-  @override
-  String get localFetching => 'Trwa pobieranie notenwart.';
 
   @override
   String get localStarting => 'notenwart się uruchamia.';
@@ -410,27 +402,6 @@ class TextsPl extends Texts {
   String get localEnded => 'notenwart na tym komputerze się zatrzymał. Nuty nadal są na miejscu.';
 
   @override
-  String get fetchUnreachable =>
-      'Nie udało się pobrać notenwart: brak połączenia z GitHubem. Nic nie zostało zmienione.';
-
-  @override
-  String get fetchBrokenOff =>
-      'Pobieranie zostało przerwane. Nic nie zostało zmienione; nowa próba zacznie się od początku.';
-
-  @override
-  String get fetchMissing => 'GitHub nie udostępnia teraz pliku. Spróbuj ponownie później.';
-
-  @override
-  String get fetchWrong =>
-      'To, co dotarło, nie jest notenwart, dla którego powstała ta aplikacja, i zostało odrzucone. Spróbuj ponownie i zgłoś, jeśli się powtórzy.';
-
-  @override
-  String get fetchDisk => 'Na tym komputerze nie ma miejsca albo aplikacja nie może tam zapisywać.';
-
-  @override
-  String get fetchUnpack => 'Nie udało się rozpakować notenwart.';
-
-  @override
   String get manage => 'Dodawaj nuty i zarządzaj nimi';
 
   @override
@@ -455,7 +426,7 @@ class TextsPl extends Texts {
 
   @override
   String get privacyLocalText =>
-      'Jeśli nuty są na tym komputerze, aplikacja pobiera program notenwart z GitHuba raz na wersję. GitHub widzi przy tym adres połączenia, jak przy każdym pobieraniu. Potem aplikacja rozmawia tylko z tym programem i oboje pozostają na komputerze. Nikt inny nie dowie się o bibliotece.';
+      'Jeśli nuty są na tym komputerze, aplikacja rozmawia tylko z programem notenwart, który z nią przyszedł. Oboje pozostają na tym komputerze i nie łączą się z niczym innym. Nikt inny nie dowie się o bibliotece.';
 
   @override
   String get localKeyGone =>
@@ -474,4 +445,7 @@ class TextsPl extends Texts {
   @override
   String get localAnewHint =>
       'Do nowej biblioteki można zaimportować plik wyeksportowany z tej: w przeglądarce, w ustawieniach. Ta nie zostanie usunięta, lecz odłożona obok tego folderu:';
+
+  @override
+  String get localDisk => 'Na tym komputerze nie ma miejsca albo aplikacja nie może tam zapisywać.';
 }

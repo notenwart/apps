@@ -21,7 +21,6 @@ class WelcomePage extends StatefulWidget {
 class _WelcomePageState extends State<WelcomePage> {
   final _name = TextEditingController();
   late final _again = widget.model.local!.hasLibrary;
-  late final _needed = widget.model.local!.needed();
   bool _server = false;
 
   @override
@@ -43,7 +42,6 @@ class _WelcomePageState extends State<WelcomePage> {
     if (_server) return SignInPage(model: widget.model, onBack: () => setState(() => _server = false));
     final t = Texts.of(context);
     final k = context.k;
-    final local = widget.model.local!;
     return KScaffold(
       body: SafeArea(
         child: Center(
@@ -79,18 +77,6 @@ class _WelcomePageState extends State<WelcomePage> {
                               onSubmitted: (_) => _here(),
                             ),
                           ],
-                          FutureBuilder(
-                            future: _needed,
-                            builder: (context, needed) => needed.data == true && local.size != null
-                                ? Padding(
-                                    padding: const EdgeInsets.only(top: 10),
-                                    child: Text(
-                                      t.willFetch(local.version, (local.size! / 1000000).ceil()),
-                                      style: KText.small(k),
-                                    ),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
                           const SizedBox(height: 14),
                           KButton(
                             key: const ValueKey('this-computer'),

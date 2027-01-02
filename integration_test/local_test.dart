@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: MIT
-// notenwart on this computer in the real app, from the first start to the next: fetched, started, played from, and left.
+// notenwart on this computer in the real app, from the first start to the next: started, played from, and left. With a notenwart or
+// the stand-in (`dart compile exe test/fake_notenwart.dart -o build/notenwart`):
 //
-//   dart compile exe test/fake_notenwart.dart -o build/notenwart
-//   flutter test integration_test/local_test.dart -d macos --dart-define=NOTENWART_TEST=true \
+//   flutter test integration_test/local_test.dart -d linux --dart-define=NOTENWART_TEST=true \
 //     --dart-define=NOTENWART_PROGRAM=$PWD/build/notenwart
 //
-// Never without NOTENWART_TEST: it takes the login and the key of the library from the key store.
+// On a Mac the App Sandbox starts only a program that is in the app, so it has to be put there first:
+//
+//   flutter build macos --debug -t integration_test/local_test.dart --dart-define=NOTENWART_TEST=true
+//   scripts/program.sh try build/notenwart build/macos/Build/Products/Debug/notenwart.app
+//   build/macos/Build/Products/Debug/notenwart.app/Contents/MacOS/notenwart
+//
+// With NOTENWART_BROWSER=true it really opens the browser of this computer. Never without NOTENWART_TEST: it takes the login
+// and the key of the library from the key store.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,10 +28,12 @@ import 'package:notenwart/app/app.dart';
 import 'package:notenwart/app/local.dart';
 import 'package:notenwart/app/login.dart';
 import 'package:notenwart/app/model.dart';
-import 'package:notenwart/local/install.dart';
+import 'package:notenwart/local/beside.dart';
 import 'package:notenwart/pages/manage.dart';
 
-const _program = String.fromEnvironment('NOTENWART_PROGRAM');
+final _program = const String.fromEnvironment('NOTENWART_PROGRAM').isEmpty
+    ? ProgramBeside.find('notenwart')?.program.path
+    : const String.fromEnvironment('NOTENWART_PROGRAM');
 
 /// A work with a part of one page, played by a band.
 Future<void> _add(Uri server, String token) async {
@@ -92,8 +100,8 @@ List<int> _pdf() {
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  if (!const bool.fromEnvironment('NOTENWART_TEST') || _program.isEmpty) {
-    throw StateError('NOTENWART_TEST and NOTENWART_PROGRAM have to be set');
+  if (!const bool.fromEnvironment('NOTENWART_TEST') || _program == null) {
+    throw StateError('NOTENWART_TEST has to be set, and there has to be a program');
   }
 
   testWidgets('notenwart on this computer', (tester) async {
@@ -123,49 +131,22 @@ void main() {
       File('${pictures.path}/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
     }
 
-    // The release, from this computer: slowly, and the first time not to its end.
-    final made = Directory('${root.path}/made/notenwart-0.3.0-test')..createSync(recursive: true);
-    final suffix = Platform.isWindows ? '.exe' : '';
-    File(_program).copySync('${made.path}/notenwart$suffix');
-    final packed = '${root.path}/notenwart-0.3.0-test.tar.gz';
-    await Process.run('tar', ['-czf', packed, '-C', made.parent.path, 'notenwart-0.3.0-test']);
-    final archive = File(packed).readAsBytesSync();
-    final github = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    var whole = false;
-    github.listen((request) async {
-      request.response.contentLength = archive.length;
-      for (var at = 0; at < archive.length; at += archive.length ~/ 10) {
-        if (!whole && at > archive.length ~/ 2) {
-          // Less than it said: Dart's server then cuts the connection.
-          return request.response.close().then<void>((_) {}, onError: (_) {});
-        }
-        request.response.add(archive.sublist(at, (at + archive.length ~/ 10).clamp(0, archive.length)));
-        await request.response.flush();
-        await Future<void>.delayed(const Duration(milliseconds: 150));
-      }
-      await request.response.close();
-    });
-    final one = (file: 'notenwart-0.3.0-test.tar.gz', sha256: '${sha256.convert(archive)}', size: archive.length);
     final free = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     final port = free.port;
     await free.close();
     AppModel make() => AppModel(
       root,
-      local: LocalMusic(
-        root,
-        port: port,
-        release: Release(
-          program: 'notenwart',
-          version: '0.3.0',
-          from: 'http://127.0.0.1:${github.port}/',
-          archives: {'macos-arm64': one, 'linux-x64': one, 'linux-arm64': one, 'windows-x64': one},
-        ),
-      ),
+      local: LocalMusic(root, program: [_program!], port: port),
     );
     final opened = <Uri>[];
+    final really = openInBrowser;
     openInBrowser = (address) async {
       opened.add(address);
-      return true;
+      if (!const bool.fromEnvironment('NOTENWART_BROWSER')) return true;
+      final done = await really(address);
+      // ignore: avoid_print
+      print('browser: $done');
+      return done;
     };
 
     var model = make();
@@ -176,12 +157,6 @@ void main() {
     await tester.enterText(key('name'), 'Tim');
     await tester.pump();
     await tester.tap(key('this-computer'));
-    await until(find.byWidgetPredicate((_) => (model.local!.share) > 0.2));
-    await picture('2-fetching');
-    await until(key('local-failed'));
-    await picture('3-broken-off');
-    whole = true;
-    await tester.tap(key('local-again'));
     await until(key('manage'));
     await picture('4-music');
     await tester.tap(key('manage'));
@@ -222,6 +197,5 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     model.dispose();
     await KeyStore.instance.delete(key: 'notenwart.library.test');
-    await github.close(force: true);
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

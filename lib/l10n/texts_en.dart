@@ -338,11 +338,6 @@ class TextsEn extends Texts {
   String get yourName => 'Your name';
 
   @override
-  String willFetch(String version, int size) {
-    return 'This fetches notenwart $version from its release on GitHub once, about $size MB.';
-  }
-
-  @override
   String get setUpHere => 'Set up here';
 
   @override
@@ -356,9 +351,6 @@ class TextsEn extends Texts {
 
   @override
   String get connectServer => 'Connect to a server';
-
-  @override
-  String get localFetching => 'notenwart is being fetched.';
 
   @override
   String get localStarting => 'notenwart is starting.';
@@ -398,26 +390,6 @@ class TextsEn extends Texts {
   String get localEnded => 'notenwart on this computer has stopped. The music is still there.';
 
   @override
-  String get fetchUnreachable =>
-      'notenwart could not be fetched: there is no connection to GitHub. Nothing was changed.';
-
-  @override
-  String get fetchBrokenOff => 'The download broke off. Nothing was changed; trying again begins anew.';
-
-  @override
-  String get fetchMissing => 'GitHub does not give out the file right now. Please try again later.';
-
-  @override
-  String get fetchWrong =>
-      'What came is not the notenwart this app was made for, so it was thrown away. Please try again; if it happens again, please report it.';
-
-  @override
-  String get fetchDisk => 'There is no room on this computer, or the app may not write there.';
-
-  @override
-  String get fetchUnpack => 'notenwart could not be unpacked.';
-
-  @override
   String get manage => 'Add and manage music';
 
   @override
@@ -442,7 +414,7 @@ class TextsEn extends Texts {
 
   @override
   String get privacyLocalText =>
-      'If the music is on this computer, the app fetches the program notenwart once per version from GitHub, which sees the address of your connection, as with every download. After that the app talks only to that program, and both stay on this computer. Nobody else gets to know the library.';
+      'If the music is on this computer, the app talks only to the program notenwart that came with it. Both stay on this computer and connect to nothing else. Nobody else gets to know the library.';
 
   @override
   String get localKeyGone =>
@@ -461,4 +433,7 @@ class TextsEn extends Texts {
   @override
   String get localAnewHint =>
       'A new library can take in what was exported from this one: in the browser, under Settings. This one is not deleted, but put beside this folder:';
+
+  @override
+  String get localDisk => 'There is no room on this computer, or the app may not write there.';
 }

@@ -2,13 +2,11 @@
 
 ## [Unreleased]
 
-- **On this computer:** on macOS, Windows and Linux the music can be on the computer itself, for one person, without a server and an
-  account. The first start asks. The app fetches notenwart, checks it, starts and ends it; music is added and managed in the browser.
-  If the library's key is gone, a new one can be begun and an export read into it; the old one is put beside, not deleted.
-  **OPEN:** it is offered only once notenwart has a release with programs, which the app then names.
+- **On this computer:** on macOS, Windows and Linux the music can be on the computer itself, for one person, without a server, an
+  account or a connection. The first start asks. notenwart comes in the app's package, so that the packages are larger by 70 to 85 MB;
+  the app starts and ends it, and music is added and managed in the browser. If the library's key is gone, a new one can be begun and
+  an export read into it; the old one is put beside, not deleted.
 - If the system's key store asks something while the app starts, the app says that it waits for that.
-- **macOS:** the app runs without Apple's App Sandbox, which would not let it start notenwart. Its folder is another one because of
-  that: after the update the ensembles to keep on the device have to be chosen again.
 
 ## [0.2.2] – 2027-01-02
 

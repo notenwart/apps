@@ -169,7 +169,7 @@ class AppModel extends ChangeNotifier {
     if (_session != null) unawaited(refresh());
   }
 
-  /// Plays from a library on this computer: fetches and starts notenwart if need be. [name] is what the person is called there and
+  /// Plays from a library on this computer: starts notenwart. [name] is what the person is called there and
   /// [library] what their music is, said the first time. If it does not work, [local] says why.
   Future<void> useThisComputer({String? name, String? library}) async {
     final local = this.local!;

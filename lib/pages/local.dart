@@ -10,7 +10,7 @@ import '../app/words.dart';
 import '../l10n/texts.dart';
 import 'notice.dart';
 
-/// While notenwart on this computer is fetched and started: how far it is, what it waits for, or why it did not work. There is
+/// While notenwart on this computer starts: what it is doing, what it waits for, or why it did not work. There is
 /// always a way on.
 class LocalPage extends StatelessWidget {
   const LocalPage({super.key, required this.model});
@@ -49,14 +49,13 @@ class LocalPage extends StatelessWidget {
                     Semantics(
                       liveRegion: true,
                       child: Text(switch (local.step) {
-                        LocalStep.fetching => t.localFetching,
                         LocalStep.migrating => t.localMigrating,
                         LocalStep.keyStore => t.localKeyStore,
                         _ => t.localStarting,
                       }, style: KText.body(k)),
                     ),
                     const SizedBox(height: 12),
-                    KProgressBar(value: local.step == LocalStep.fetching && local.share > 0 ? local.share : null),
+                    const KProgressBar(),
                     if (local.slow && local.step != LocalStep.keyStore) ...[
                       const SizedBox(height: 12),
                       Text(Platform.isMacOS ? t.localSlowMac : t.localSlow, style: KText.small(k)),

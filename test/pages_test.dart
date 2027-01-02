@@ -20,7 +20,6 @@ import 'package:notenwart/app/markings.dart';
 import 'package:notenwart/app/model.dart';
 import 'package:notenwart/app/score.dart';
 import 'package:notenwart/app/sealed.dart';
-import 'package:notenwart/local/install.dart';
 import 'package:notenwart/local/program.dart';
 import 'package:notenwart/pages/manage.dart' show openInBrowser;
 
@@ -72,26 +71,15 @@ class _Model extends AppModel {
 
 /// notenwart on this computer without a program: the tests say how far it is.
 class _Local extends LocalMusic {
-  _Local(super.root)
-    : super(
-        release: const Release(program: 'notenwart', version: '0.3.0', from: '', archives: {}),
-        slowAfter: const Duration(seconds: 1),
-      );
+  _Local(super.root) : super(program: const ['nothing'], slowAfter: const Duration(seconds: 1));
 
   bool there = false;
 
   @override
   bool get hasLibrary => there;
 
-  @override
-  int? get size => 34567890;
-
-  @override
-  Future<bool> needed() async => !there;
-
-  void at(LocalStep? now, {double share = 0, bool slow = false, Object? trouble}) {
+  void at(LocalStep? now, {bool slow = false, Object? trouble}) {
     step = now;
-    this.share = share;
     this.slow = slow;
     this.trouble = trouble;
     notifyListeners();
@@ -240,7 +228,6 @@ void main() {
 
     testWidgets('the first start asks, and both ways go on', (tester) async {
       final (model, _) = await showLocal(tester);
-      expect(find.textContaining('about 35 MB'), findsOneWidget);
       // Not without a name.
       await tester.tap(find.byKey(const ValueKey('this-computer')));
       await settle(tester);
@@ -279,12 +266,11 @@ void main() {
     testWidgets('waiting always says for what, and can be left', (tester) async {
       final (model, local) = await showLocal(tester);
       for (final (step, words) in [
-        (LocalStep.fetching, 'being fetched'),
         (LocalStep.starting, 'is starting'),
         (LocalStep.migrating, 'new version'),
         (LocalStep.keyStore, 'Always Allow'),
       ]) {
-        local.at(step, share: 0.5);
+        local.at(step);
         await settle(tester);
         expect(find.textContaining(words), findsOneWidget);
         expect(find.byKey(const ValueKey('local-again')), findsNothing);
@@ -309,8 +295,7 @@ void main() {
           expect(tester.takeException(), isNull, reason: '$language, $scale');
           final said = <String>{};
           final reasons = [
-            for (final why in InstallTrouble.values)
-              if (why != InstallTrouble.stopped) NotInstalled(why, 'detail'),
+            const FileSystemException('detail'),
             for (final code in ['key_store', 'key', 'port', 'in_use', 'newer_data', 'folder', 'other'])
               ProgramEnded(code),
             const SignInStopped(Unfit.keyStore),

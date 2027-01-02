@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// notenwart on this computer: the app fetches the program, starts it, gets a session from it, and ends it. What it says and what it
+// notenwart on this computer: the app starts the program that came with it, gets a session from it, and ends it. What it says and what it
 // is asked beyond the open API is in README.md, "On this computer".
 
 import 'dart:async';
@@ -11,63 +11,68 @@ import 'package:kernoid_shell/kernoid_shell.dart' show KeyStore;
 
 import '../api/sessions.dart';
 import '../api/transport.dart';
-import '../local/install.dart';
+import '../local/beside.dart';
 import '../local/program.dart';
-import '../local/release.g.dart';
 
 /// What is being done before the music of this computer is there.
-enum LocalStep { fetching, starting, migrating, keyStore, failed }
+enum LocalStep { starting, migrating, keyStore, failed }
 
 class LocalMusic extends ChangeNotifier {
   LocalMusic(
     Directory root, {
-    Release release = notenwartRelease,
-    this.program,
+    required this.program,
     this.port = defaultPort,
     this.slowAfter = const Duration(seconds: 10),
-    Duration patience = const Duration(seconds: 60),
-  }) : data = Directory(_join(root.path, 'local', 'data')),
-       _installer = Installer(release, Directory(_join(root.path, 'local', 'program')), patience: patience);
+  }) : data = Directory([root.path, 'local', 'data'].join(Platform.pathSeparator));
 
-  /// notenwart on this computer where the app can have it: on a desktop for which there is a program.
-  /// `--dart-define=NOTENWART_PROGRAM=…` names one that is here already, for whoever works on either of the two.
+  /// notenwart on this computer, if the app came with it. `--dart-define=NOTENWART_PROGRAM=…` names another one, for whoever
+  /// works on either of the two; on a Mac the App Sandbox lets the app start only what is in it (`scripts/program.sh try`).
   static LocalMusic? here(Directory root) {
     if (!Platform.isMacOS && !Platform.isWindows && !Platform.isLinux) return null;
-    const program = String.fromEnvironment('NOTENWART_PROGRAM');
-    if (program.isEmpty && notenwartRelease.archive == null) return null;
+    const named = String.fromEnvironment('NOTENWART_PROGRAM');
+    final beside = ProgramBeside.find('notenwart');
+    if (named.isEmpty && beside == null) return null;
+    if (beside != null) LicenseRegistry.addLicense(() => licences(beside.texts));
     return LocalMusic(
       root,
-      program: program.isEmpty ? null : [program],
+      program: [named.isEmpty ? beside!.program.path : named],
       port: const int.fromEnvironment('NOTENWART_PORT', defaultValue: defaultPort),
     );
+  }
+
+  /// What the program brings along, for the page with the licences: its own, with the address of its source, and those of
+  /// what others made.
+  static Stream<LicenseEntry> licences(Directory texts) async* {
+    File text(String name) => File('${texts.path}${Platform.pathSeparator}$name');
+    yield LicenseEntryWithLineBreaks(const [
+      'notenwart (program on this computer)',
+    ], '${await text('SOURCE.txt').readAsString()}\n\n${await text('LICENSE').readAsString()}');
+    for (final name in ['licenses.txt', 'web-app-licenses.txt']) {
+      if (!await text(name).exists()) continue;
+      yield LicenseEntryWithLineBreaks(const ['notenwart: what others made'], await text(name).readAsString());
+    }
   }
 
   /// Always the same, since the browser keeps what it knows of a notenwart by its address.
   static const defaultPort = 8049;
 
-  static String _join(String first, String second, String third) => [first, second, third].join(Platform.pathSeparator);
-
   /// Where the library is. The app never deletes it.
   final Directory data;
 
-  /// A program to start instead of the one of the release, with its first arguments.
-  final List<String>? program;
+  /// The program, with its first arguments.
+  final List<String> program;
   final int port;
 
   /// How long the program may say nothing before the page says that it takes long.
   final Duration slowAfter;
-  final Installer _installer;
 
   /// What is going on; `null` if nothing is: it runs, or is not used.
   LocalStep? step;
 
-  /// How much of the program has come, from 0 to 1.
-  double share = 0;
-
   /// It has said nothing for a while.
   bool slow = false;
 
-  /// Why it [LocalStep.failed]: [NotInstalled], [ProgramEnded], or what went wrong while asking for a session.
+  /// Why it [LocalStep.failed]: [ProgramEnded], or what went wrong while asking for a session.
   Object? trouble;
 
   /// Told when the program ends though nobody wanted that.
@@ -87,14 +92,6 @@ class LocalMusic extends ChangeNotifier {
   /// Counts the openings: what an earlier one still brings does not count.
   int _openings = 0;
   bool _disposed = false;
-
-  String get version => _installer.release.version;
-
-  /// How large what is fetched is, in bytes; `null` if nothing has to be.
-  int? get size => program == null ? _installer.release.archive?.size : null;
-
-  /// Whether the program has to be fetched first.
-  Future<bool> needed() async => program == null && await _installer.installed() == null;
 
   /// Whether there is a library here from before.
   bool get hasLibrary => data.existsSync() && data.listSync().isNotEmpty;
@@ -137,7 +134,7 @@ class LocalMusic extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  /// Fetches the program if need be, starts it, and gets a session: where it answers, and who one is there. `null` if it did not
+  /// Starts the program, and gets a session: where it answers, and who one is there. `null` if it did not
   /// work – [step] and [trouble] then say why – or if it was stopped.
   Future<(Uri, NewSession)?> open({String? name, String? library, required String language}) async {
     final opening = ++_openings;
@@ -148,15 +145,13 @@ class LocalMusic extends ChangeNotifier {
     if (!current()) return null;
     try {
       final key = await _key();
-      final command = program ?? [(await _program(current)).path];
       if (!current()) return null;
       _show(LocalStep.starting);
       await data.create(recursive: true);
-      final address = await _start(command, key: key, name: _name, language: language, current: current);
+      final address = await _start(key: key, name: _name, language: language, current: current);
       if (address == null || !current()) return null;
       final session = await this.session();
       if (!current()) return null;
-      if (program == null && await _installer.installed() != null) await _installer.removeOthers();
       return (address, session);
     } on Object catch (error) {
       if (!current()) return null;
@@ -191,28 +186,7 @@ class LocalMusic extends ChangeNotifier {
     throw const ProgramEnded('key_store');
   }
 
-  Future<File> _program(bool Function() current) async {
-    if (await _installer.installed() case final program?) return program;
-    share = 0;
-    _show(LocalStep.fetching);
-    try {
-      return await _installer.install(
-        progress: (part) {
-          // Not for every piece: a hundred steps are enough to look at.
-          if (!current() || part - share < 0.01 && part < 1) return;
-          share = part;
-          _tell();
-        },
-      );
-    } on NotInstalled catch (error) {
-      // Without a connection the one from before goes on; whoever stands on a stage needs their music, not the newest program.
-      if (error.why == InstallTrouble.stopped || error.why == InstallTrouble.wrong) rethrow;
-      return await _installer.earlier() ?? (throw error);
-    }
-  }
-
-  Future<Uri?> _start(
-    List<String> command, {
+  Future<Uri?> _start({
     required String key,
     required String? name,
     required String language,
@@ -223,8 +197,8 @@ class LocalMusic extends ChangeNotifier {
       // Known to the two alone, for as long as the program runs.
       final secret = _random();
       final running = await LocalProgram.start(
-        command.first,
-        [...command.skip(1), 'local', '--app', '--dir', data.path, '--port', '$port'],
+        program.first,
+        [...program.skip(1), 'local', '--app', '--dir', data.path, '--port', '$port'],
         first: {'secret': secret, 'key': key, 'name': ?name, 'library': ?_library, 'language': language},
         heard: (state) {
           if (!current()) return;
@@ -311,7 +285,6 @@ class LocalMusic extends ChangeNotifier {
   /// Stops whatever goes on, and ends the program. What is in the library stays.
   Future<void> close() async {
     _openings++;
-    _installer.stop();
     _show(null);
     await _end();
   }
@@ -328,7 +301,6 @@ class LocalMusic extends ChangeNotifier {
     _disposed = true;
     _openings++;
     _silence?.cancel();
-    _installer.stop();
     unawaited(_end());
     super.dispose();
   }

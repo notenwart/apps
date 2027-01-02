@@ -681,12 +681,6 @@ abstract class Texts {
   /// **'Your name'**
   String get yourName;
 
-  /// No description provided for @willFetch.
-  ///
-  /// In en, this message translates to:
-  /// **'This fetches notenwart {version} from its release on GitHub once, about {size} MB.'**
-  String willFetch(String version, int size);
-
   /// No description provided for @setUpHere.
   ///
   /// In en, this message translates to:
@@ -716,12 +710,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Connect to a server'**
   String get connectServer;
-
-  /// No description provided for @localFetching.
-  ///
-  /// In en, this message translates to:
-  /// **'notenwart is being fetched.'**
-  String get localFetching;
 
   /// No description provided for @localStarting.
   ///
@@ -789,42 +777,6 @@ abstract class Texts {
   /// **'notenwart on this computer has stopped. The music is still there.'**
   String get localEnded;
 
-  /// No description provided for @fetchUnreachable.
-  ///
-  /// In en, this message translates to:
-  /// **'notenwart could not be fetched: there is no connection to GitHub. Nothing was changed.'**
-  String get fetchUnreachable;
-
-  /// No description provided for @fetchBrokenOff.
-  ///
-  /// In en, this message translates to:
-  /// **'The download broke off. Nothing was changed; trying again begins anew.'**
-  String get fetchBrokenOff;
-
-  /// No description provided for @fetchMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'GitHub does not give out the file right now. Please try again later.'**
-  String get fetchMissing;
-
-  /// No description provided for @fetchWrong.
-  ///
-  /// In en, this message translates to:
-  /// **'What came is not the notenwart this app was made for, so it was thrown away. Please try again; if it happens again, please report it.'**
-  String get fetchWrong;
-
-  /// No description provided for @fetchDisk.
-  ///
-  /// In en, this message translates to:
-  /// **'There is no room on this computer, or the app may not write there.'**
-  String get fetchDisk;
-
-  /// No description provided for @fetchUnpack.
-  ///
-  /// In en, this message translates to:
-  /// **'notenwart could not be unpacked.'**
-  String get fetchUnpack;
-
   /// No description provided for @manage.
   ///
   /// In en, this message translates to:
@@ -870,7 +822,7 @@ abstract class Texts {
   /// No description provided for @privacyLocalText.
   ///
   /// In en, this message translates to:
-  /// **'If the music is on this computer, the app fetches the program notenwart once per version from GitHub, which sees the address of your connection, as with every download. After that the app talks only to that program, and both stay on this computer. Nobody else gets to know the library.'**
+  /// **'If the music is on this computer, the app talks only to the program notenwart that came with it. Both stay on this computer and connect to nothing else. Nobody else gets to know the library.'**
   String get privacyLocalText;
 
   /// No description provided for @localKeyGone.
@@ -902,6 +854,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'A new library can take in what was exported from this one: in the browser, under Settings. This one is not deleted, but put beside this folder:'**
   String get localAnewHint;
+
+  /// No description provided for @localDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no room on this computer, or the app may not write there.'**
+  String get localDisk;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

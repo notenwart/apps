@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import '../api/api.g.dart';
 import '../api/transport.dart';
 import '../l10n/texts.dart';
-import '../local/install.dart';
 import '../local/program.dart';
 import 'local.dart';
 import 'model.dart';
@@ -23,12 +22,7 @@ String troubleText(Texts t, Trouble trouble) => switch (trouble) {
 
 /// Why notenwart on this computer did not get as far as its music.
 String localText(Texts t, Object? error) => switch (error) {
-  NotInstalled(why: InstallTrouble.unreachable) => t.fetchUnreachable,
-  NotInstalled(why: InstallTrouble.brokenOff) => t.fetchBrokenOff,
-  NotInstalled(why: InstallTrouble.missing) => t.fetchMissing,
-  NotInstalled(why: InstallTrouble.wrong) => t.fetchWrong,
-  NotInstalled(why: InstallTrouble.disk) || FileSystemException() => t.fetchDisk,
-  NotInstalled(why: InstallTrouble.unpack) => t.fetchUnpack,
+  FileSystemException() => t.localDisk,
   ProgramEnded(code: 'key_store') => t.localNoKeyStore,
   ProgramEnded(code: 'key') => t.localKeyGone,
   ProgramEnded(code: 'port') => t.localPort(LocalMusic.defaultPort),
@@ -41,7 +35,7 @@ String localText(Texts t, Object? error) => switch (error) {
 
 /// What the system or the program said about it, for whoever looks into it.
 String? localDetail(Object? error) => switch (error) {
-  NotInstalled(:final about) || ProgramEnded(:final about) => about,
+  ProgramEnded(:final about) => about,
   FileSystemException(:final message) => message,
   SignInStopped() || null => null,
   _ => '$error',

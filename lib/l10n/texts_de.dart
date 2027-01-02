@@ -347,11 +347,6 @@ class TextsDe extends Texts {
   String get yourName => 'Dein Name';
 
   @override
-  String willFetch(String version, int size) {
-    return 'Dafür wird einmal notenwart $version aus seinem Release auf GitHub geladen, etwa $size MB.';
-  }
-
-  @override
   String get setUpHere => 'Hier einrichten';
 
   @override
@@ -365,9 +360,6 @@ class TextsDe extends Texts {
 
   @override
   String get connectServer => 'Mit einem Server verbinden';
-
-  @override
-  String get localFetching => 'notenwart wird geladen.';
 
   @override
   String get localStarting => 'notenwart startet.';
@@ -410,27 +402,6 @@ class TextsDe extends Texts {
   String get localEnded => 'notenwart auf diesem Rechner hat angehalten. Die Noten sind noch da.';
 
   @override
-  String get fetchUnreachable =>
-      'notenwart ließ sich nicht laden: Es gibt keine Verbindung zu GitHub. Geändert wurde nichts.';
-
-  @override
-  String get fetchBrokenOff =>
-      'Der Download ist abgebrochen. Geändert wurde nichts; ein neuer Versuch beginnt von vorn.';
-
-  @override
-  String get fetchMissing => 'GitHub gibt die Datei gerade nicht heraus. Bitte später erneut versuchen.';
-
-  @override
-  String get fetchWrong =>
-      'Was ankam, ist nicht das notenwart, für das diese App gemacht ist, und wurde verworfen. Bitte erneut versuchen und melden, wenn es wieder geschieht.';
-
-  @override
-  String get fetchDisk => 'Auf diesem Rechner ist kein Platz, oder die App darf dort nicht schreiben.';
-
-  @override
-  String get fetchUnpack => 'notenwart ließ sich nicht entpacken.';
-
-  @override
   String get manage => 'Noten hinzufügen und verwalten';
 
   @override
@@ -456,7 +427,7 @@ class TextsDe extends Texts {
 
   @override
   String get privacyLocalText =>
-      'Liegen die Noten auf diesem Rechner, lädt die App das Programm notenwart einmal je Version von GitHub. GitHub sieht dabei wie bei jedem Download die Adresse des Anschlusses. Danach spricht die App nur mit diesem Programm, und beide bleiben auf dem Rechner. Sonst erfährt niemand etwas von der Bibliothek.';
+      'Liegen die Noten auf diesem Rechner, spricht die App nur mit dem Programm notenwart, das mit ihr gekommen ist. Beide bleiben auf diesem Rechner und verbinden sich mit nichts anderem. Niemand sonst erfährt von der Bibliothek.';
 
   @override
   String get localKeyGone =>
@@ -475,4 +446,7 @@ class TextsDe extends Texts {
   @override
   String get localAnewHint =>
       'Eine neue Bibliothek kann einen Export von dieser importieren: im Browser unter Einstellungen. Diese hier wird nicht gelöscht, sondern neben diesen Ordner gelegt:';
+
+  @override
+  String get localDisk => 'Auf diesem Rechner ist kein Platz, oder die App darf dort nicht schreiben.';
 }

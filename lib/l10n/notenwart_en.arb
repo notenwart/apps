@@ -190,23 +190,11 @@
   "onThisComputerHint": "A library of your own, for you alone. It needs no server and no account, and works without a connection.",
   "onThisComputerAgain": "There is a library on this computer already.",
   "yourName": "Your name",
-  "willFetch": "This fetches notenwart {version} from its release on GitHub once, about {size} MB.",
-  "@willFetch": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      },
-      "size": {
-        "type": "int"
-      }
-    }
-  },
   "setUpHere": "Set up here",
   "openLibrary": "Open the library",
   "atServer": "At a server",
   "atServerHint": "For ensembles and music schools: you have an account at their notenwart.",
   "connectServer": "Connect to a server",
-  "localFetching": "notenwart is being fetched.",
   "localStarting": "notenwart is starting.",
   "localMigrating": "The library is being brought to the new version. Please do not turn off the computer.",
   "localKeyStore": "notenwart is waiting for the key store of this computer. If the system asks whether it may have the key, please allow it; on a Mac choose “Always Allow”. The question may be behind this window.",
@@ -225,12 +213,6 @@
   "localNewerData": "This library was last opened by a newer version. Please update the app.",
   "localFolder": "notenwart cannot read or write the folder of the library.",
   "localEnded": "notenwart on this computer has stopped. The music is still there.",
-  "fetchUnreachable": "notenwart could not be fetched: there is no connection to GitHub. Nothing was changed.",
-  "fetchBrokenOff": "The download broke off. Nothing was changed; trying again begins anew.",
-  "fetchMissing": "GitHub does not give out the file right now. Please try again later.",
-  "fetchWrong": "What came is not the notenwart this app was made for, so it was thrown away. Please try again; if it happens again, please report it.",
-  "fetchDisk": "There is no room on this computer, or the app may not write there.",
-  "fetchUnpack": "notenwart could not be unpacked.",
   "manage": "Add and manage music",
   "manageFailed": "The browser could not be opened.",
   "noMusicYet": "There is no music here yet. Add some in the browser; it stays on this computer.",
@@ -238,10 +220,11 @@
   "libraryFolderHint": "It is encrypted, and its key is in the key store of this computer: a copy of the folder alone is of no use. As a backup, export the library in the browser. The exported file is not encrypted: keep it where nobody else gets at it.",
   "leaveComputer": "Use a server instead",
   "leaveComputerSure": "Stop notenwart on this computer and choose again? The library stays in its folder and can be opened again.",
-  "privacyLocalText": "If the music is on this computer, the app fetches the program notenwart once per version from GitHub, which sees the address of your connection, as with every download. After that the app talks only to that program, and both stay on this computer. Nobody else gets to know the library.",
+  "privacyLocalText": "If the music is on this computer, the app talks only to the program notenwart that came with it. Both stay on this computer and connect to nothing else. Nobody else gets to know the library.",
   "localKeyGone": "The key of this library is not in the key store of this computer, or is another one. Without it nobody can open the library, notenwart included. If you have exported it or have a backup of the key store, you can restore it.",
   "waitingKeyStore": "The app is waiting for the key store of this computer. If the system asks whether it may open it, please allow it. The question may be behind this window.",
   "myMusic": "My music",
   "localAnew": "Begin a new library",
-  "localAnewHint": "A new library can take in what was exported from this one: in the browser, under Settings. This one is not deleted, but put beside this folder:"
+  "localAnewHint": "A new library can take in what was exported from this one: in the browser, under Settings. This one is not deleted, but put beside this folder:",
+  "localDisk": "There is no room on this computer, or the app may not write there."
 }

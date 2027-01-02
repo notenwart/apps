@@ -25,15 +25,13 @@ It does not manage or upload music, and does not write on parts. For those there
 
 ## On this computer
 
-**Not in a release yet:** it comes with notenwart 0.3, the first to have programs to download. Until then the app does not offer it.
+**Not in a release yet:** it comes with notenwart 0.3, the first with programs for the apps to bring along.
 
 On macOS, Windows and Linux the first start asks where the music is to be: **at a server**, as before, or **on this computer**,
 for one person alone, without a server, an account or a connection.
 
-- **What the app does for it:** it fetches the program notenwart once per version from
-  [its releases](https://github.com/notenwart/notenwart/releases), takes it only if size and SHA-256 are those the app was
-  built with, starts it, and ends it when the app ends. Nothing runs without the app. If the download breaks off, the app says so and
-  nothing has changed.
+- **What the app does for it:** the program notenwart comes in the app's package. The app starts it, and ends it when the app ends,
+  however that happens. Nothing runs without the app, and nothing is fetched.
 - **Adding and managing music** happens in the browser: *Add and manage music* opens this computer's notenwart there, signed in. It
   works while the app is open.
 - **Where it is:** in a folder that *Account and settings* names, encrypted. The key is in the system's key store: a copy of the
@@ -41,8 +39,7 @@ for one person alone, without a server, an account or a connection.
   that is there.
 - **Backup:** *Export library* in the browser, under *Settings*. The file is not encrypted. A new library on this or another computer,
   or one on a server, can read it in. If the key is gone, the app offers to begin a new library and puts the old one beside it.
-- **Updates** come with the app: a new one fetches the notenwart that belongs to it. Without a connection the one from before goes on,
-  if it is of the same line (0.3.x).
+- **Updates** come with the app: its package has the notenwart that belongs to it.
 - Nobody else can reach it: it answers on the computer itself only, at port 8049, and only to whom the app gives a session.
 
 | Key | What it does |
@@ -97,7 +94,8 @@ instead of failing.
   device.
 - **They go** when you sign out, when another account signs in, when the session ends (after 30 days at most), and when the
   server says that a part is no longer yours. Without a connection the app cannot know the last; it happens at the next one.
-- The app connects to your server and to nothing else; for a library on this computer, to GitHub to fetch the program. No telemetry.
+- The app connects to your server and to nothing else; for a library on this computer, to the program that came with it, on this
+  computer. No telemetry.
 
 ## Building it
 
@@ -119,13 +117,17 @@ It needs macOS 27, iOS 27, Android 13, or a Linux with GTK 3.
 | `lib/api/` | the API: addresses, sessions, HTTP |
 | `lib/app/` | who is signed in, what is kept, how a PDF is drawn |
 | [rust/](rust/), [rust_builder/](rust_builder/) | the native library: kernoid's bridge, and what seals and opens the files |
-| `lib/local/` | a program beside the app: fetched, checked, started and ended; `release.g.dart` says which, made by [tool/pin_notenwart.dart](tool/pin_notenwart.dart) |
+| `lib/local/` | a program beside the app: found, started and ended |
+| [program.json](program.json), [scripts/program.sh](scripts/program.sh) | which notenwart comes with the app, and how it gets into the package |
 | `lib/pages/` | the pages, built from `kernoid_ui` |
 | `lib/l10n/` | the texts (`notenwart_*.arb`) and what is generated from them |
 | `integration_test/`, [tool/try.dart](tool/try.dart) | the whole app against a notenwart that runs |
 
-To work on *On this computer* without a release, name a program: `--dart-define=NOTENWART_PROGRAM=<path>`. That can be a notenwart, or
-the stand-in the tests use, which says the same and has one piece (`dart compile exe test/fake_notenwart.dart -o build/notenwart`).
+An app built like this has no notenwart in it, and does not offer *On this computer*: nor do the apps for phones, nor would one for
+Apple's App Store. To work on that part, name a program on Linux and Windows, `--dart-define=NOTENWART_PROGRAM=<path>`, and put one
+into the app that is built on a Mac, whose App Sandbox starts no other: `scripts/program.sh try <path> <app>`. That can be a
+notenwart, or the stand-in the tests use, which says the same and has one piece
+(`dart compile exe test/fake_notenwart.dart -o build/notenwart`).
 
 The design system, the shared texts, the key store and the drawing of PDFs (hayro) come from
 [kernoid](https://github.com/kernoid/kernoid)'s app kit, under MIT.
@@ -143,7 +145,10 @@ is no CLA. The app is MIT and notenwart is AGPL: no code comes from there into h
 
 ## Licence
 
-[MIT](LICENSE), with an SPDX header in every source file ([REUSE](https://reuse.software)). The logo and the app icons are
+[MIT](LICENSE), with an SPDX header in every source file ([REUSE](https://reuse.software)). In the packages for macOS, Windows and
+Linux, notenwart lies beside the app as a program of its own, under the **AGPL-3.0-or-later**: with its licence, those of what is in
+it, and the address of the source of that very version (`SOURCE.txt`); the app shows them under *Account and settings*. The two share
+no code and talk over the open API. The logo and the app icons are
 made from [notenwart/brand](https://github.com/notenwart/brand) under [CC BY-ND 4.0](LICENSES/CC-BY-ND-4.0.txt); the brand
 (name, logo, marks) itself is not covered by any licence.
 

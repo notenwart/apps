@@ -1,19 +1,17 @@
 // SPDX-License-Identifier: MIT
-// notenwart on this computer: fetching it, starting it, and everything that can go wrong, against a stand-in that is a real
+// notenwart on this computer: starting it, and everything that can go wrong, against a stand-in that is a real
 // program (fake_notenwart.dart).
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Locale;
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kernoid_shell/kernoid_shell.dart' show KeyStore;
 import 'package:notenwart/app/local.dart';
 import 'package:notenwart/app/login.dart';
 import 'package:notenwart/app/model.dart';
 import 'package:notenwart/app/sealed.dart';
-import 'package:notenwart/local/install.dart';
+import 'package:notenwart/local/beside.dart';
 import 'package:notenwart/local/program.dart';
 
 import 'support.dart';
@@ -80,169 +78,24 @@ void main() {
     ..writeAsStringSync(what);
   List<String> starts() => File('${root.path}/local/starts').readAsLinesSync();
 
-  group('the program is fetched', () {
-    late HttpServer github;
-    late List<int> archive;
-    late Future<void> Function(HttpRequest request) give;
-    var asked = 0;
-
-    setUp(() async {
-      asked = 0;
-      final made = Directory('${root.path}/made/notenwart-0.3.1-x')..createSync(recursive: true);
-      File(fake).copySync('${made.path}/${fake.split('/').last}');
-      await Process.run('tar', ['-czf', '${root.path}/a.tar.gz', '-C', made.parent.path, 'notenwart-0.3.1-x']);
-      archive = File('${root.path}/a.tar.gz').readAsBytesSync();
-      give = (request) async {
-        request.response
-          ..contentLength = archive.length
-          ..add(archive);
-        await request.response.close();
-      };
-      github = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      github.listen((request) {
-        asked++;
-        unawaited(give(request).catchError((_) {}));
-      });
-    });
-    tearDown(() => github.close(force: true));
-
-    Release release({String? sum, String version = '0.3.1'}) {
-      final one = (file: 'notenwart-0.3.1-x.tar.gz', sha256: sum ?? '${sha256.convert(archive)}', size: archive.length);
-      return Release(
-        program: 'notenwart',
-        version: version,
-        from: 'http://127.0.0.1:${github.port}/v$version/',
-        archives: {'macos-arm64': one, 'linux-x64': one, 'linux-arm64': one, 'windows-x64': one},
-      );
+  test('the program is the one in the package, and there is none without', () async {
+    final app = '${root.path}/${Platform.isMacOS ? 'notenwart.app/Contents/MacOS' : 'notenwart'}/notenwart';
+    expect(ProgramBeside.find('notenwart', app: app), isNull);
+    final base = Platform.isMacOS ? File(app).parent.parent.path : File(app).parent.path;
+    final program = Platform.isMacOS ? 'Helpers/notenwart' : 'program/notenwart${Platform.isWindows ? '.exe' : ''}';
+    File('$base/$program').createSync(recursive: true);
+    final texts = Platform.isMacOS ? 'Resources/notenwart' : 'program';
+    for (final name in ['SOURCE.txt', 'LICENSE', 'licenses.txt']) {
+      File('$base/$texts/$name')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('the text of $name');
     }
-
-    Directory folder() => Directory('${root.path}/programs');
-    Installer installer({String? sum, String version = '0.3.1'}) => Installer(
-      release(sum: sum, version: version),
-      folder(),
-      patience: const Duration(seconds: 1),
-    );
-    Matcher fails(InstallTrouble why) => throwsA(isA<NotInstalled>().having((e) => e.why, 'why', why));
-    void nothingLeft() => expect(folder().existsSync() ? folder().listSync() : const <Object>[], isEmpty);
-
-    test('once, and is a program then', () async {
-      final shares = <double>[];
-      final program = await installer().install(progress: shares.add);
-      expect(shares.last, 1);
-      expect(program.path, endsWith(['0.3.1', fake.split('/').last].join(Platform.pathSeparator)));
-      if (!Platform.isWindows) expect(program.statSync().mode & 0x40, isNot(0));
-      expect(folder().listSync(), hasLength(1));
-      await installer().install();
-      expect(asked, 1);
-    });
-
-    test('not if it is another one', () async {
-      await expectLater(installer(sum: 'f' * 64).install(), fails(InstallTrouble.wrong));
-      nothingLeft();
-    });
-
-    test('not if there is more of it than there should be', () async {
-      give = (request) async {
-        request.response.add([...archive, 1]);
-        await request.response.close();
-      };
-      await expectLater(installer().install(), fails(InstallTrouble.wrong));
-      nothingLeft();
-    });
-
-    test('anew after it broke off, or nothing more came', () async {
-      final whole = give;
-      give = (request) async {
-        request.response
-          ..bufferOutput = false
-          ..contentLength = archive.length
-          ..add(archive.sublist(0, archive.length ~/ 2));
-        // Less than it said: Dart's server then cuts the connection.
-        await request.response.close();
-      };
-      final patient = Installer(release(), folder(), patience: const Duration(minutes: 5));
-      await expectLater(patient.install(), fails(InstallTrouble.brokenOff));
-      nothingLeft();
-      give = (request) async {
-        request.response
-          ..bufferOutput = false
-          ..contentLength = archive.length
-          ..add(archive.sublist(0, 1000));
-        await request.response.flush();
-      };
-      await expectLater(installer().install(), fails(InstallTrouble.brokenOff));
-      nothingLeft();
-      give = whole;
-      expect((await installer().install()).existsSync(), isTrue);
-    });
-
-    test('not without an answer, or with a no', () async {
-      give = (request) async {
-        request.response.statusCode = 404;
-        await request.response.close();
-      };
-      await expectLater(installer().install(), fails(InstallTrouble.missing));
-      final one = installer();
-      await github.close(force: true);
-      await expectLater(one.install(), fails(InstallTrouble.unreachable));
-      nothingLeft();
-    });
-
-    test('until somebody stops it', () async {
-      give = (request) async {
-        request.response
-          ..bufferOutput = false
-          ..contentLength = archive.length
-          ..add(archive.sublist(0, 1000));
-        await request.response.flush();
-      };
-      final one = installer();
-      final going = expectLater(one.install(progress: (_) => one.stop()), fails(InstallTrouble.stopped));
-      await going;
-      nothingLeft();
-    });
-
-    test(
-      'and set up; a newer one takes its place once it runs, and without a connection the older one goes on',
-      () async {
-        LocalMusic local(String version) => LocalMusic(
-          root,
-          release: release(version: version),
-          port: port,
-          patience: const Duration(seconds: 1),
-        );
-        List<String> versions() => [
-          for (final entry in Directory('${root.path}/local/program').listSync())
-            entry.uri.pathSegments.lastWhere((part) => part.isNotEmpty),
-        ];
-        var one = local('0.3.1');
-        expect(await one.needed(), isTrue);
-        expect(await one.open(name: 'Tim', language: 'en'), isNotNull);
-        expect(await one.needed(), isFalse);
-        await one.close();
-
-        final whole = give;
-        give = (request) async {
-          request.response.statusCode = 503;
-          await request.response.close();
-        };
-        one = local('0.3.2');
-        expect(await one.open(language: 'en'), isNotNull);
-        expect(versions(), ['0.3.1']);
-        await one.close();
-        // Of another line: the app could not talk to it.
-        one = local('0.4.0');
-        expect(await one.open(language: 'en'), isNull);
-        expect(one.trouble, isA<NotInstalled>());
-
-        give = whole;
-        one = local('0.3.2');
-        expect(await one.open(language: 'en'), isNotNull);
-        expect(versions(), ['0.3.2']);
-        await one.close();
-      },
-      skip: Platform.isWindows ? 'the archive is made with another tar' : false,
-    );
+    final found = ProgramBeside.find('notenwart', app: app)!;
+    expect(found.program.existsSync(), isTrue);
+    final said = [
+      await for (final entry in LocalMusic.licences(found.texts)) entry.paragraphs.map((one) => one.text).join('|'),
+    ];
+    expect(said, ['the text of SOURCE.txt|the text of LICENSE', 'the text of licenses.txt']);
   });
 
   group('on this computer', () {

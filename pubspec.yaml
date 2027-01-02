@@ -14,7 +14,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  crypto: ^3.0.8
   # kernoid's app kit (MIT), from kernoid/kernoid at a release: the design system, the shared texts, the system's key store,
   # and the Rust side with the reader of PDFs (hayro), which notenwart_bridge builds into the app. kernoid's shell and account are
   # not used: they sign in to a kernoid by itself, not to a program with kernoid in it.
