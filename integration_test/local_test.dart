@@ -6,6 +6,7 @@
 //     --dart-define=NOTENWART_PROGRAM=$PWD/build/notenwart
 //
 // Never without NOTENWART_TEST: it takes the login and the key of the library from the key store.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -25,6 +26,69 @@ import 'package:notenwart/local/install.dart';
 import 'package:notenwart/pages/manage.dart';
 
 const _program = String.fromEnvironment('NOTENWART_PROGRAM');
+
+/// A work with a part of one page, played by a band.
+Future<void> _add(Uri server, String token) async {
+  Future<Object?> ask(String path, Object body) async {
+    final client = HttpClient();
+    final request = await client.postUrl(server.resolve('/notenwart/api/v1$path'));
+    request.headers.set('authorization', 'Bearer $token');
+    request.headers.contentType = body is List<int> ? ContentType('application', 'pdf') : ContentType.json;
+    request.add(body is List<int> ? body : utf8.encode(jsonEncode(body)));
+    final answer = await request.close();
+    final said = await utf8.decodeStream(answer);
+    client.close();
+    if (answer.statusCode >= 300) fail('$path: ${answer.statusCode} $said');
+    return said.isEmpty ? null : jsonDecode(said);
+  }
+
+  String id(Object? made) => (made! as Map)['id'] as String;
+  final work = id(await ask('/works', {'title': 'March'}));
+  final source = id(await ask('/works/$work/sources?name=march.pdf', _pdf()));
+  final instrument = await () async {
+    final client = HttpClient();
+    final request = await client.getUrl(server.resolve('/notenwart/api/v1/instruments'));
+    request.headers.set('authorization', 'Bearer $token');
+    final all = jsonDecode(await utf8.decodeStream(await request.close())) as List;
+    client.close();
+    return id(all.first);
+  }();
+  await ask('/works/$work/parts', {
+    'source': source,
+    'label': 'Horn 1',
+    'instrument': instrument,
+    'number': 1,
+    'pages': [1],
+  });
+  final band = id(await ask('/ensembles', {'name': 'Band'}));
+  await ask('/ensembles/$band/works', {
+    'works': [work],
+  });
+}
+
+/// One page with five lines on it.
+List<int> _pdf() {
+  final lines = [for (var i = 0; i < 5; i++) '50 ${700 - i * 10} 495 1 re f'].join(' ');
+  final objects = [
+    '<</Type/Catalog/Pages 2 0 R>>',
+    '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<<>>>>',
+    '<</Length ${lines.length}>>stream\n$lines\nendstream',
+  ];
+  final out = StringBuffer('%PDF-1.4\n');
+  final places = <int>[];
+  for (final (i, one) in objects.indexed) {
+    places.add(out.length);
+    out.write('${i + 1} 0 obj$one endobj\n');
+  }
+  final table = out.length;
+  out.write('xref\n0 5\n0000000000 65535 f \n');
+  for (final place in places) {
+    out.write('${'$place'.padLeft(10, '0')} 00000 n \n');
+  }
+  out.write('trailer<</Size 5/Root 1 0 R>>\nstartxref\n$table\n%%EOF\n');
+  return ascii.encode('$out');
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -126,8 +190,16 @@ void main() {
     }
     expect(opened.single.port, port);
 
-    await until(find.byWidgetPredicate((w) => w.key is ValueKey<String> && '${w.key}'.contains('part-')));
-    await tester.tap(find.byWidgetPredicate((w) => w.key is ValueKey<String> && '${w.key}'.contains('part-')).first);
+    final part = find.byWidgetPredicate((w) => w.key is ValueKey<String> && '${w.key}'.contains('part-'));
+    await until(find.byWidgetPredicate((_) => model.music != null));
+    if (model.music!.isEmpty) {
+      // A notenwart, whose library is empty at first: what somebody would do in the browser.
+      await tester.runAsync(() => _add(model.login!.server, model.login!.token!));
+      await picture('4-empty');
+      await tester.tap(key('refresh'));
+    }
+    await until(part);
+    await tester.tap(part.first);
     await until(key('page-0'));
     await picture('5-playing');
 

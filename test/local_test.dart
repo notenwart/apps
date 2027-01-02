@@ -2,7 +2,9 @@
 // notenwart on this computer: fetching it, starting it, and everything that can go wrong, against a stand-in that is a real
 // program (fake_notenwart.dart).
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +51,9 @@ void main() {
   late int port;
 
   setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // The binding answers every request itself otherwise.
+    HttpOverrides.global = null;
     final folder = Directory.systemTemp.createTempSync('notenwart-fake-');
     addTearDown(() => folder.deleteSync(recursive: true));
     fake = '${folder.path}/notenwart${Platform.isWindows ? '.exe' : ''}';
@@ -256,7 +261,7 @@ void main() {
       await model.start();
       expect(model.login, isNull);
       expect(model.local!.hasLibrary, isFalse);
-      await model.useThisComputer(name: 'Tim');
+      await model.useThisComputer(name: 'Tim', library: 'Notes');
       expect(model.local!.step, isNull);
       expect(model.login!.local, isTrue);
       expect(model.login!.name, 'Tim');
@@ -277,6 +282,7 @@ void main() {
       expect(starts(), hasLength(2));
       expect(starts()[0], isNot(starts()[1]));
       expect(starts()[1], isNot(contains('Tim')));
+      expect(starts()[0], contains('"library":"Notes"'));
     });
 
     test('a session that is over is no reason to sign in', () async {
@@ -350,6 +356,26 @@ void main() {
       expect(model.local!.hasLibrary, isFalse);
     });
 
+    test('a system in another language gets English', () async {
+      final dispatcher = TestWidgetsFlutterBinding.instance.platformDispatcher;
+      addTearDown(dispatcher.clearLocalesTestValue);
+      dispatcher.localesTestValue = const [Locale('fr'), Locale('cs')];
+      await model.start();
+      await model.useThisComputer(name: 'Tim');
+      expect(model.login, isNotNull);
+      expect(starts().single, contains('"language":"en"'));
+    });
+
+    test('a port that is only just being given back is waited for', () async {
+      final other = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
+      await model.start();
+      final opening = model.useThisComputer(name: 'Tim');
+      await until(() => File('${root.path}/local/starts').existsSync());
+      await other.close();
+      await opening;
+      expect(model.login, isNotNull);
+    });
+
     test('a port that is taken is said', () async {
       final other = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
       await model.start();
@@ -396,6 +422,23 @@ void main() {
       await model.useThisComputer();
       expect(model.local!.step, isNull);
       expect(model.login, isNotNull);
+    });
+
+    test('it ends with the app, also when that is killed', () async {
+      final data = Directory('${root.path}/local/data')..createSync(recursive: true);
+      final app = await Process.start(fake, ['parent', fake, 'local', '--app', '--dir', data.path, '--port', '$port']);
+      await app.stdout
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .firstWhere((said) => said.contains('ready'));
+      expect(await answers(port), isTrue);
+      app.kill(ProcessSignal.sigkill);
+      await app.exitCode;
+      final waited = Stopwatch()..start();
+      while (await answers(port)) {
+        if (waited.elapsed > const Duration(seconds: 10)) fail('it still runs');
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
     });
 
     test('a program that does not listen is ended', () async {

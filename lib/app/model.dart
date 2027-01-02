@@ -169,12 +169,15 @@ class AppModel extends ChangeNotifier {
     if (_session != null) unawaited(refresh());
   }
 
-  /// Plays from a library on this computer: fetches and starts notenwart if need be. [name] is what the person is called there, asked
-  /// for the first time. If it does not work, [local] says why.
-  Future<void> useThisComputer({String? name}) async {
+  /// Plays from a library on this computer: fetches and starts notenwart if need be. [name] is what the person is called there and
+  /// [library] what their music is, said the first time. If it does not work, [local] says why.
+  Future<void> useThisComputer({String? name, String? library}) async {
     final local = this.local!;
-    final language = PlatformDispatcher.instance.locale.languageCode;
-    final opened = await local.open(name: name, language: language);
+    // notenwart takes no other than these.
+    final language = PlatformDispatcher.instance.locales
+        .map((locale) => locale.languageCode)
+        .firstWhere(const ['en', 'de', 'pl'].contains, orElse: () => 'en');
+    final opened = await local.open(name: name, library: library, language: language);
     if (opened == null || _disposed) return;
     final (server, session) = opened;
     try {

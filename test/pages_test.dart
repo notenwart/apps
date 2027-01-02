@@ -119,7 +119,10 @@ class _LocalModel extends _Model {
       : null;
 
   @override
-  Future<void> useThisComputer({String? name}) async => asked.add(name);
+  Future<void> useThisComputer({String? name, String? library}) async {
+    asked.add(name);
+    expect(library, name == null ? isNull : 'My music');
+  }
 
   @override
   Future<void> leaveThisComputer() async => left++;

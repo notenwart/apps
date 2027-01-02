@@ -79,6 +79,9 @@ class LocalMusic extends ChangeNotifier {
 
   /// What the person is called, for as long as the library has not been made: trying again does not ask once more.
   String? _name;
+
+  /// What the library is called at first; it can be changed in the browser.
+  String? _library;
   Timer? _silence;
 
   /// Counts the openings: what an earlier one still brings does not count.
@@ -116,10 +119,11 @@ class LocalMusic extends ChangeNotifier {
 
   /// Fetches the program if need be, starts it, and gets a session: where it answers, and who one is there. `null` if it did not
   /// work – [step] and [trouble] then say why – or if it was stopped.
-  Future<(Uri, NewSession)?> open({String? name, required String language}) async {
+  Future<(Uri, NewSession)?> open({String? name, String? library, required String language}) async {
     final opening = ++_openings;
     bool current() => opening == _openings && !_disposed;
     _name = name ?? _name;
+    _library = library ?? _library;
     await _end();
     if (!current()) return null;
     try {
@@ -201,7 +205,7 @@ class LocalMusic extends ChangeNotifier {
       final running = await LocalProgram.start(
         command.first,
         [...command.skip(1), 'local', '--app', '--dir', data.path, '--port', '$port'],
-        first: {'secret': secret, 'key': key, 'name': ?name, 'language': language},
+        first: {'secret': secret, 'key': key, 'name': ?name, 'library': ?_library, 'language': language},
         heard: (state) {
           if (!current()) return;
           final now = switch (state) {
@@ -233,7 +237,13 @@ class LocalMusic extends ChangeNotifier {
       } on ProgramEnded catch (error) {
         if (!current()) return null;
         if (running == _running) _running = null;
-        if (error.code != 'in_use' || tries >= 9) rethrow;
+        // It gives back the port last, and the folder before.
+        final most = switch (error.code) {
+          'in_use' => 9,
+          'port' => 3,
+          _ => 0,
+        };
+        if (tries >= most) rethrow;
         await Future<void>.delayed(const Duration(seconds: 1));
         if (!current()) return null;
       }

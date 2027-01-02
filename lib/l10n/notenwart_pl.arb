@@ -131,5 +131,6 @@
   "leaveComputerSure": "Zakończyć notenwart na tym komputerze i wybrać ponownie? Biblioteka pozostanie w swoim folderze i można ją znowu otworzyć.",
   "privacyLocalText": "Jeśli nuty są na tym komputerze, aplikacja pobiera program notenwart z GitHuba raz na wersję. GitHub widzi przy tym adres połączenia, jak przy każdym pobieraniu. Potem aplikacja rozmawia tylko z tym programem i oboje pozostają na komputerze. Nikt inny nie dowie się o bibliotece.",
   "localKeyGone": "Klucza tej biblioteki nie ma w magazynie kluczy tego komputera albo jest inny. Bez niego nikt nie otworzy biblioteki, także notenwart. Można ją przywrócić z eksportu lub z kopii zapasowej magazynu kluczy.",
-  "waitingKeyStore": "Aplikacja czeka na magazyn kluczy tego urządzenia. Jeśli system zapyta, czy może go otworzyć, zezwól. Pytanie może być za tym oknem."
+  "waitingKeyStore": "Aplikacja czeka na magazyn kluczy tego urządzenia. Jeśli system zapyta, czy może go otworzyć, zezwól. Pytanie może być za tym oknem.",
+  "myMusic": "Moje nuty"
 }

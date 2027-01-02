@@ -22,6 +22,13 @@ Future<void> say(Map<String, Object?> what) async {
 }
 
 Future<void> main(List<String> arguments) async {
+  if (arguments case ['parent', final program, ...final rest]) {
+    // Stands in for the app instead, for a test that kills it: starts the program as the app does, and stays.
+    final child = await Process.start(program, rest);
+    child.stdin.writeln(jsonEncode({'secret': 'x', 'key': 'y'}));
+    await stdout.addStream(child.stdout);
+    return;
+  }
   String after(String name) => arguments[arguments.indexOf(name) + 1];
   final folder = Directory(after('--dir'));
   final wish = Platform.environment['NOTENWART_FAKE'] ?? File('${folder.parent.path}/wish').readIfThere() ?? '';
@@ -37,6 +44,11 @@ Future<void> main(List<String> arguments) async {
       );
   final said = await first.future;
   File('${folder.parent.path}/starts').writeAsStringSync('${jsonEncode(said)}\n', mode: FileMode.append);
+  // As the real one.
+  if (!const ['en', 'de', 'pl'].contains(said['language'] ?? 'en')) {
+    await say({'state': 'failed', 'code': 'other', 'message': '`language` has to be en, de or pl'});
+    exit(1);
+  }
   stdout.writeln('not JSON');
   await say({'state': 'starting'});
   switch (wish) {

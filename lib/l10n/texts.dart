@@ -884,6 +884,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'The app is waiting for the key store of this computer. If the system asks whether it may open it, please allow it. The question may be behind this window.'**
   String get waitingKeyStore;
+
+  /// No description provided for @myMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'My music'**
+  String get myMusic;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

@@ -464,4 +464,7 @@ class TextsPl extends Texts {
   @override
   String get waitingKeyStore =>
       'Aplikacja czeka na magazyn kluczy tego urządzenia. Jeśli system zapyta, czy może go otworzyć, zezwól. Pytanie może być za tym oknem.';
+
+  @override
+  String get myMusic => 'Moje nuty';
 }

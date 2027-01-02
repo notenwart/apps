@@ -33,7 +33,9 @@ class _WelcomePageState extends State<WelcomePage> {
   void _here() {
     final name = _name.text.trim();
     if (!_again && name.isEmpty) return;
-    unawaited(widget.model.useThisComputer(name: _again ? null : name));
+    unawaited(
+      widget.model.useThisComputer(name: _again ? null : name, library: _again ? null : Texts.of(context).myMusic),
+    );
   }
 
   @override

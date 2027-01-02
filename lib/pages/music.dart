@@ -118,9 +118,9 @@ class _MusicPageState extends State<MusicPage> {
           ],
         ),
       if (_model.outside)
-        EmptyView(t.outside, icon: KIcons.users)
+        EmptyView(local ? t.noMusicYet : t.outside, icon: local ? KIcons.fileText : KIcons.users)
       else if (music != null && music.isEmpty && offline == null)
-        EmptyView(local ? t.noMusicYet : t.noEnsembles, icon: KIcons.users)
+        EmptyView(local ? t.noMusicYet : t.noEnsembles, icon: local ? KIcons.fileText : KIcons.users)
       else if (music != null && music.any((one) => one.works.isNotEmpty))
         KTextField(
           key: const ValueKey('search'),

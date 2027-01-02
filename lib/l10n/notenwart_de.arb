@@ -131,5 +131,6 @@
   "leaveComputerSure": "notenwart auf diesem Rechner beenden und neu wählen? Die Bibliothek bleibt in ihrem Ordner und lässt sich wieder öffnen.",
   "privacyLocalText": "Liegen die Noten auf diesem Rechner, lädt die App das Programm notenwart einmal je Version von GitHub. GitHub sieht dabei wie bei jedem Download die Adresse des Anschlusses. Danach spricht die App nur mit diesem Programm, und beide bleiben auf dem Rechner. Sonst erfährt niemand etwas von der Bibliothek.",
   "localKeyGone": "Der Schlüssel dieser Bibliothek ist nicht im Schlüsselbund dieses Rechners, oder es ist ein anderer. Ohne ihn kann niemand die Bibliothek öffnen, auch notenwart nicht. Mit einem Export oder einer Sicherung des Schlüsselbunds lässt sie sich wiederherstellen.",
-  "waitingKeyStore": "Die App wartet auf den Schlüsselbund dieses Geräts. Fragt das System, ob sie ihn öffnen darf, bitte erlauben. Die Frage kann hinter diesem Fenster liegen."
+  "waitingKeyStore": "Die App wartet auf den Schlüsselbund dieses Geräts. Fragt das System, ob sie ihn öffnen darf, bitte erlauben. Die Frage kann hinter diesem Fenster liegen.",
+  "myMusic": "Meine Noten"
 }

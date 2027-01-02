@@ -451,4 +451,7 @@ class TextsEn extends Texts {
   @override
   String get waitingKeyStore =>
       'The app is waiting for the key store of this computer. If the system asks whether it may open it, please allow it. The question may be behind this window.';
+
+  @override
+  String get myMusic => 'My music';
 }

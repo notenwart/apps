@@ -240,5 +240,6 @@
   "leaveComputerSure": "Stop notenwart on this computer and choose again? The library stays in its folder and can be opened again.",
   "privacyLocalText": "If the music is on this computer, the app fetches the program notenwart once per version from GitHub, which sees the address of your connection, as with every download. After that the app talks only to that program, and both stay on this computer. Nobody else gets to know the library.",
   "localKeyGone": "The key of this library is not in the key store of this computer, or is another one. Without it nobody can open the library, notenwart included. If you have exported it or have a backup of the key store, you can restore it.",
-  "waitingKeyStore": "The app is waiting for the key store of this computer. If the system asks whether it may open it, please allow it. The question may be behind this window."
+  "waitingKeyStore": "The app is waiting for the key store of this computer. If the system asks whether it may open it, please allow it. The question may be behind this window.",
+  "myMusic": "My music"
 }

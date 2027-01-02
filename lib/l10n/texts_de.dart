@@ -465,4 +465,7 @@ class TextsDe extends Texts {
   @override
   String get waitingKeyStore =>
       'Die App wartet auf den Schlüsselbund dieses Geräts. Fragt das System, ob sie ihn öffnen darf, bitte erlauben. Die Frage kann hinter diesem Fenster liegen.';
+
+  @override
+  String get myMusic => 'Meine Noten';
 }
